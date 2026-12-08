@@ -1,3 +1,4 @@
+
 package com.pfa.migration.analysis;
 
 import com.github.javaparser.ast.body.ClassOrInterfaceDeclaration;
@@ -32,6 +33,7 @@ final class ClassClassifier {
             if (extendsRepository) {
                 return ClassType.REPOSITORY;
             }
+
             boolean extendsException = cid.getExtendedTypes().stream()
                     .anyMatch(t -> t.getNameAsString().endsWith("Exception"));
             if (extendsException) {
@@ -43,27 +45,36 @@ final class ClassClassifier {
                 || pkg.contains("dto")) {
             return ClassType.DTO;
         }
+
         if (name.endsWith("Exception") || pkg.contains("exception")) {
             return ClassType.EXCEPTION;
         }
+
         if (pkg.contains("security")) {
             return ClassType.SECURITY;
         }
-        if (annotations.contains("Component")) {
-            return ClassType.COMPONENT;
-        }
+
         if (pkg.contains("entity") || pkg.contains("model") || pkg.contains("domain")) {
             return ClassType.ENTITY;
         }
+
         if (pkg.contains("controller")) {
             return ClassType.CONTROLLER;
         }
+
+        // Priorité au package service avant l'annotation générique @Component.
         if (pkg.contains("service")) {
             return ClassType.SERVICE;
         }
+
         if (pkg.contains("repository")) {
             return ClassType.REPOSITORY;
         }
+
+        if (annotations.contains("Component")) {
+            return ClassType.COMPONENT;
+        }
+
         return ClassType.OTHER;
     }
 }
