@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: backend
+  datasource:
+    url: jdbc:postgresql://localhost:5433/${POSTGRES_DB:migration_platform}
+    username: ${POSTGRES_USER:migration}
+    password: ${POSTGRES_PASSWORD:migration123}
+  jpa:
+    hibernate:
+      ddl-auto: update
+server:
+  port: 8090
