@@ -1,0 +1,157 @@
+
+.graph-prototype {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 24px auto;
+  padding: 24px;
+  background: #ffffff;
+  color: #1e293b;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  text-align: left;
+  color-scheme: light;
+}
+
+.graph-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.prototype-label {
+  color: #2563eb;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.graph-header h2 {
+  color: #0f172a;
+  margin: 8px 0;
+  font-size: 25px;
+}
+
+.graph-header p {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.graph-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.graph-actions button {
+  padding: 10px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  background: #f8fafc;
+  color: #1e293b;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.graph-actions button:hover {
+  background: #e2e8f0;
+}
+
+.graph-actions button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 3px;
+}
+
+.graph-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 20px 0;
+  font-size: 12px;
+}
+
+.graph-legend span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.graph-legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.graph-legend .external-legend {
+  width: 20px;
+  height: 0;
+  border-top: 2px dashed #dc2626;
+  border-radius: 0;
+}
+
+.graph-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220px;
+  gap: 16px;
+}
+
+.graph-canvas {
+  width: 100%;
+  min-width: 0;
+  height: 550px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.graph-details {
+  padding: 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f8fafc;
+  overflow-wrap: anywhere;
+}
+
+.graph-details h3 {
+  margin: 0 0 16px;
+  font-size: 15px;
+}
+
+.graph-details p {
+  font-size: 13px;
+  color: #64748b;
+}
+
+.graph-details dt {
+  margin-top: 14px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.graph-details dd {
+  margin: 3px 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.graph-footer {
+  margin-top: 14px;
+  color: #64748b;
+  font-size: 12px;
+}
+
+@media (max-width: 768px) {
+  .graph-content {
+    grid-template-columns: 1fr;
+  }
+
+  .graph-canvas {
+    height: 420px;
+  }
+
+  .graph-prototype {
+    padding: 12px;
+  }
+}
