@@ -20,7 +20,14 @@ import userEvent from "@testing-library/user-event";
 import App from "../App";
 
 import { checkHealth } from "../services/healthService";
-import { getAnalysis } from "../services/projectService";
+import {
+  getAnalysis,
+  getClustering,
+} from "../services/projectService";
+
+import {
+  createClusteringResult,
+} from "./fixtures/clusteringFixtures";
 import { ApiError } from "../services/apiErrors";
 
 vi.mock("../services/healthService", () => ({
@@ -33,6 +40,9 @@ vi.mock("../services/projectService", async (importOriginal) => {
   return {
     ...actual,
     getAnalysis: vi.fn(),
+    getClustering: vi.fn(async (projectId) =>
+      createClusteringResult({ projectId })
+    ),
   };
 });
 
@@ -55,7 +65,9 @@ const PROJECT_SECTIONS = [
 
 const PLACEHOLDER_SECTIONS =
   PROJECT_SECTIONS.filter(
-    ([, section]) => section !== "analysis"
+    ([, section]) =>
+      section !== "analysis" &&
+      section !== "clustering"
   );
 
 function projectPath(
@@ -195,6 +207,10 @@ beforeEach(() => {
     async (projectId) =>
       createAnalysis(projectId)
   );
+  getClustering.mockImplementation(
+  async (projectId) =>
+    createClusteringResult({ projectId })
+);
 });
 
 afterEach(() => {
@@ -545,7 +561,64 @@ describe("App - routes projet en cours d'intégration", () => {
     }
   );
 });
+describe("App - route de décomposition", () => {
+  it("affiche la page de décomposition fonctionnelle", async () => {
+    renderApp({
+      path: projectPath(PROJECT_A, "clustering"),
+    });
 
+    expect(
+      within(getMain()).getByRole("heading", {
+        name: "Décomposition en microservices",
+        level: 1,
+      })
+    ).toBeInTheDocument();
+
+    expect(
+      await within(getMain()).findByRole("region", {
+        name: "Résumé de la décomposition",
+      })
+    ).toBeInTheDocument();
+
+    expectActiveLink("Décomposition");
+
+    expectPath(
+      projectPath(PROJECT_A, "clustering")
+    );
+
+    await expectApiConnected();
+
+    expect(getClustering).toHaveBeenCalledWith(
+      PROJECT_A,
+      1,
+      expect.objectContaining({
+        signal: expect.any(AbortSignal),
+      })
+    );
+
+    expect(getAnalysis).not.toHaveBeenCalled();
+  });
+
+  it("affiche l'identifiant du projet dans Décomposition", async () => {
+    renderApp({
+      path: projectPath(PROJECT_A, "clustering"),
+    });
+
+    expect(
+      within(getMain()).getByText(PROJECT_A, {
+        exact: true,
+      })
+    ).toBeInTheDocument();
+
+    expect(
+      await within(getMain()).findByRole("region", {
+        name: "Résumé de la décomposition",
+      })
+    ).toBeInTheDocument();
+
+    await expectApiConnected();
+  });
+});
 describe("App - routes invalides et page 404", () => {
   it.each(PROJECT_SECTIONS)(
     "refuse un UUID invalide dans %s",
@@ -554,18 +627,39 @@ describe("App - routes invalides et page 404", () => {
         path: projectPath("invalid-id", section),
       });
 
-      expect(
-        within(getMain()).getByRole("heading", {
-          name: "Identifiant de projet invalide",
-          level: 1,
-        })
-      ).toBeInTheDocument();
+      if (section === "clustering") {
+  expect(
+    within(getMain()).getByRole("heading", {
+      name: "Identifiant du projet invalide",
+      level: 1,
+    })
+  ).toBeInTheDocument();
 
-      expect(
-        within(getMain()).getByText("404", {
-          exact: true,
-        })
-      ).toBeInTheDocument();
+  expect(
+    within(getMain()).getByRole("alert")
+  ).toBeInTheDocument();
+
+  expect(
+    within(getMain()).getByRole("link", {
+      name: "Importer un projet",
+    })
+  ).toHaveAttribute("href", "/upload");
+
+  expect(getClustering).not.toHaveBeenCalled();
+} else {
+  expect(
+    within(getMain()).getByRole("heading", {
+      name: "Identifiant de projet invalide",
+      level: 1,
+    })
+  ).toBeInTheDocument();
+
+  expect(
+    within(getMain()).getByText("404", {
+      exact: true,
+    })
+  ).toBeInTheDocument();
+}
 
       expect(
         localStorage.getItem(STORAGE_KEY)
@@ -708,14 +802,27 @@ describe("App - navigation entre les pages", () => {
       expectActiveLink(label);
 
       if (section === "analysis") {
-        await expectAnalysisCompleted();
-      } else {
-        expect(
-          within(getMain()).getByRole("heading", {
-            name: "Fonctionnalité en cours d'intégration",
-          })
-        ).toBeInTheDocument();
-      }
+  await expectAnalysisCompleted();
+} else if (section === "clustering") {
+  expect(
+    within(getMain()).getByRole("heading", {
+      name: "Décomposition en microservices",
+      level: 1,
+    })
+  ).toBeInTheDocument();
+
+  expect(
+    await within(getMain()).findByRole("region", {
+      name: "Résumé de la décomposition",
+    })
+  ).toBeInTheDocument();
+} else {
+  expect(
+    within(getMain()).getByRole("heading", {
+      name: "Fonctionnalité en cours d'intégration",
+    })
+  ).toBeInTheDocument();
+}
     }
   );
 
@@ -742,10 +849,25 @@ describe("App - navigation entre les pages", () => {
     expectActiveLink("Décomposition");
 
     expect(
-      within(getMain()).getByRole("heading", {
-        name: "Fonctionnalité en cours d'intégration",
-      })
-    ).toBeInTheDocument();
+  within(getMain()).getByRole("heading", {
+    name: "Décomposition en microservices",
+    level: 1,
+  })
+).toBeInTheDocument();
+
+expect(
+  await within(getMain()).findByRole("region", {
+    name: "Résumé de la décomposition",
+  })
+).toBeInTheDocument();
+
+expect(getClustering).toHaveBeenCalledWith(
+  PROJECT_A,
+  1,
+  expect.objectContaining({
+    signal: expect.any(AbortSignal),
+  })
+);
   });
 
   it("reprend le projet courant depuis l'importation", async () => {
