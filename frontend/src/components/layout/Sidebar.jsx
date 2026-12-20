@@ -10,20 +10,51 @@ import {
   X,
 } from "lucide-react";
 
-const navigationItems = [
-  { label: "Accueil", icon: House, available: true },
-  { label: "Importation", icon: Upload },
-  { label: "Analyse", icon: FileCode },
-  { label: "Décomposition", icon: Boxes },
-  { label: "Graphe interactif", icon: Network },
-  { label: "Évaluation", icon: ChartBar },
-  { label: "Aide à la décision", icon: SlidersHorizontal },
-  { label: "Rapport", icon: FileText },
-];
+import { NavLink } from "react-router-dom";
+
+import useProject from "../../hooks/useProject";
+
+import {
+  PROJECT_SECTIONS,
+  buildProjectPath,
+} from "../../utils/projectRoutes";
+
+const sectionIcons = {
+  analysis: FileCode,
+  clustering: Boxes,
+  graph: Network,
+  metrics: ChartBar,
+  decision: SlidersHorizontal,
+  report: FileText,
+};
 
 export default function Sidebar({ isOpen, onClose }) {
+  const { projectId, hasProject } = useProject();
+
+  const navigationItems = [
+    {
+      label: "Accueil",
+      icon: House,
+      to: "/",
+    },
+    {
+      label: "Importation",
+      icon: Upload,
+      to: "/upload",
+    },
+    ...PROJECT_SECTIONS.map((section) => ({
+      label: section.label,
+      icon: sectionIcons[section.key],
+      to: hasProject
+        ? buildProjectPath(projectId, section.key)
+        : null,
+    })),
+  ];
+
   return (
-    <aside className={`sidebar ${isOpen ? "sidebar-open" : ""}`}>
+    <aside
+      className={`sidebar ${isOpen ? "sidebar-open" : ""}`}
+    >
       <div className="sidebar-brand">
         <div className="brand-icon">
           <Network size={26} />
@@ -47,20 +78,46 @@ export default function Sidebar({ isOpen, onClose }) {
         ESPACE DE TRAVAIL
       </div>
 
-      <nav className="sidebar-navigation" aria-label="Navigation principale">
-        {navigationItems.map(({ label, icon: Icon, available }) => (
-          <button
-            key={label}
-            className={`navigation-item ${available ? "active" : ""}`}
-            disabled={!available}
-            aria-current={available ? "page" : undefined}
-            onClick={onClose}
-          >
-            <Icon size={20} />
-            <span>{label}</span>
-          </button>
-        ))}
+      <nav
+        className="sidebar-navigation"
+        aria-label="Navigation principale"
+      >
+        {navigationItems.map(
+          ({ label, icon: Icon, to }) =>
+            to ? (
+              <NavLink
+                key={label}
+                to={to}
+                end
+                onClick={onClose}
+                className={({ isActive }) =>
+                  `navigation-item ${
+                    isActive ? "active" : ""
+                  }`
+                }
+              >
+                <Icon size={20} />
+                <span>{label}</span>
+              </NavLink>
+            ) : (
+              <button
+                key={label}
+                className="navigation-item"
+                disabled
+                title="Importez ou ouvrez un projet pour accéder à cette section"
+              >
+                <Icon size={20} />
+                <span>{label}</span>
+              </button>
+            )
+        )}
       </nav>
+
+      {!hasProject && (
+        <div className="sidebar-project-note">
+          Aucun projet sélectionné
+        </div>
+      )}
 
       <div className="sidebar-footer">
         <strong>MicroShift — V1.0</strong>

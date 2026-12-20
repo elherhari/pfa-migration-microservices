@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 
 import "../styles/home.css";
+import { Link } from "react-router-dom";
 
 const features = [
   {
@@ -99,20 +100,15 @@ export default function HomePage() {
             pour accompagner vos décisions architecturales.
           </p>
 
-          <button
-            className="hero-button"
-            disabled
-            title="Disponible après intégration de la page d'importation"
-          >
-            <Upload size={19} />
-            Importer un projet ZIP
-            <ArrowRight size={18} />
-          </button>
+          <Link className="hero-button" to="/upload">
+  <Upload size={19} />
+  Importer un projet ZIP
+  <ArrowRight size={18} />
+</Link>
 
-          <small className="hero-note">
-            Importation disponible à la prochaine étape
-            d'intégration.
-          </small>
+<small className="hero-note">
+  Commencez par importer votre application Java.
+</small>
         </div>
 
         <div className="hero-illustration" aria-hidden="true">

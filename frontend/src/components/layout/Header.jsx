@@ -1,10 +1,17 @@
 import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import axios from "axios";
 import { Menu, RefreshCw } from "lucide-react";
 
+import { getPageLabel } from "../../utils/projectRoutes";
+
 export default function Header({ onMenuClick }) {
+  const location = useLocation();
+
   const [status, setStatus] = useState("loading");
   const [attempt, setAttempt] = useState(0);
+
+  const pageLabel = getPageLabel(location.pathname);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -15,9 +22,11 @@ export default function Header({ onMenuClick }) {
         timeout: 5000,
       })
       .then((response) => {
-        setStatus(
-          response.data?.status === "UP" ? "up" : "down"
-        );
+        if (!controller.signal.aborted) {
+          setStatus(
+            response.data?.status === "UP" ? "up" : "down"
+          );
+        }
       })
       .catch(() => {
         if (!controller.signal.aborted) {
@@ -53,7 +62,7 @@ export default function Header({ onMenuClick }) {
         <div className="breadcrumb">
           <span>Espace de travail</span>
           <span>/</span>
-          <strong>Accueil</strong>
+          <strong>{pageLabel}</strong>
         </div>
       </div>
 

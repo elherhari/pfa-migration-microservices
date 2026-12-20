@@ -1,10 +1,50 @@
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+} from "react-router-dom";
+
+import ProjectProvider from "./context/ProjectProvider";
+import { PROJECT_SECTIONS } from "./utils/projectRoutes";
+
 import MainLayout from "./components/layout/MainLayout";
 import HomePage from "./pages/HomePage";
+import UploadPage from "./pages/UploadPage";
+import PlaceholderPage from "./pages/PlaceholderPage";
+import NotFoundPage from "./pages/NotFoundPage";
 
 export default function App() {
   return (
-    <MainLayout>
-      <HomePage />
-    </MainLayout>
+    <BrowserRouter>
+      <ProjectProvider>
+        <MainLayout>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+
+            <Route
+              path="/upload"
+              element={<UploadPage />}
+            />
+
+            {PROJECT_SECTIONS.map((section) => (
+              <Route
+                key={section.key}
+                path={`/projects/:projectId/${section.key}`}
+                element={
+                  <PlaceholderPage
+                    sectionKey={section.key}
+                  />
+                }
+              />
+            ))}
+
+            <Route
+              path="*"
+              element={<NotFoundPage />}
+            />
+          </Routes>
+        </MainLayout>
+      </ProjectProvider>
+    </BrowserRouter>
   );
 }
