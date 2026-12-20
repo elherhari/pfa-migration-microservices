@@ -1,19 +1,64 @@
-import { useEffect, useState } from 'react'
-import axios from 'axios'
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+} from "react-router-dom";
+
+import ProjectProvider from "./context/ProjectProvider";
+import { PROJECT_SECTIONS } from "./utils/projectRoutes";
+
+import MainLayout from "./components/layout/MainLayout";
+import HomePage from "./pages/HomePage";
+import UploadPage from "./pages/UploadPage";
+import AnalysisPage from "./pages/AnalysisPage";
+import PlaceholderPage from "./pages/PlaceholderPage";
+import NotFoundPage from "./pages/NotFoundPage";
 
 export default function App() {
-  const [status, setStatus] = useState('...')
-
-  useEffect(() => {
-    axios.get('/api/health')
-      .then(r => setStatus(r.data.status))
-      .catch(() => setStatus('DOWN'))
-  }, [])
-
   return (
-    <div style={{ padding: 40, fontFamily: 'sans-serif' }}>
-      <h1>Plateforme de migration vers microservices</h1>
-      <p>État du backend : <strong>{status}</strong></p>
-    </div>
-  )
+    <BrowserRouter>
+      <ProjectProvider>
+        <MainLayout>
+          <Routes>
+            <Route
+              path="/"
+              element={<HomePage />}
+            />
+
+            <Route
+              path="/upload"
+              element={<UploadPage />}
+            />
+
+            <Route
+              path="/projects/:projectId/analysis"
+              element={<AnalysisPage />}
+            />
+
+            {PROJECT_SECTIONS
+              .filter(
+                (section) =>
+                  section.key !== "analysis"
+              )
+              .map((section) => (
+                <Route
+                  key={section.key}
+                  path={`/projects/:projectId/${section.key}`}
+                  element={
+                    <PlaceholderPage
+                      sectionKey={section.key}
+                    />
+                  }
+                />
+              ))}
+
+            <Route
+              path="*"
+              element={<NotFoundPage />}
+            />
+          </Routes>
+        </MainLayout>
+      </ProjectProvider>
+    </BrowserRouter>
+  );
 }
