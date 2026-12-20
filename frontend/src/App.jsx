@@ -10,6 +10,7 @@ import { PROJECT_SECTIONS } from "./utils/projectRoutes";
 import MainLayout from "./components/layout/MainLayout";
 import HomePage from "./pages/HomePage";
 import UploadPage from "./pages/UploadPage";
+import AnalysisPage from "./pages/AnalysisPage";
 import PlaceholderPage from "./pages/PlaceholderPage";
 import NotFoundPage from "./pages/NotFoundPage";
 
@@ -19,24 +20,37 @@ export default function App() {
       <ProjectProvider>
         <MainLayout>
           <Routes>
-            <Route path="/" element={<HomePage />} />
+            <Route
+              path="/"
+              element={<HomePage />}
+            />
 
             <Route
               path="/upload"
               element={<UploadPage />}
             />
 
-            {PROJECT_SECTIONS.map((section) => (
-              <Route
-                key={section.key}
-                path={`/projects/:projectId/${section.key}`}
-                element={
-                  <PlaceholderPage
-                    sectionKey={section.key}
-                  />
-                }
-              />
-            ))}
+            <Route
+              path="/projects/:projectId/analysis"
+              element={<AnalysisPage />}
+            />
+
+            {PROJECT_SECTIONS
+              .filter(
+                (section) =>
+                  section.key !== "analysis"
+              )
+              .map((section) => (
+                <Route
+                  key={section.key}
+                  path={`/projects/:projectId/${section.key}`}
+                  element={
+                    <PlaceholderPage
+                      sectionKey={section.key}
+                    />
+                  }
+                />
+              ))}
 
             <Route
               path="*"
