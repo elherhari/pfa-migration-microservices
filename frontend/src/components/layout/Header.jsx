@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
-import axios from "axios";
 import { Menu, RefreshCw } from "lucide-react";
 
 import { getPageLabel } from "../../utils/projectRoutes";
+import { checkHealth } from "../../services/healthService";
+import { isCancelledError } from "../../services/apiErrors";
 
 export default function Header({ onMenuClick }) {
   const location = useLocation();
@@ -16,20 +17,21 @@ export default function Header({ onMenuClick }) {
   useEffect(() => {
     const controller = new AbortController();
 
-    axios
-      .get("/api/health", {
-        signal: controller.signal,
-        timeout: 5000,
-      })
-      .then((response) => {
+    checkHealth({
+      signal: controller.signal,
+    })
+      .then((data) => {
         if (!controller.signal.aborted) {
           setStatus(
-            response.data?.status === "UP" ? "up" : "down"
+            data?.status === "UP" ? "up" : "down"
           );
         }
       })
-      .catch(() => {
-        if (!controller.signal.aborted) {
+      .catch((error) => {
+        if (
+          !controller.signal.aborted &&
+          !isCancelledError(error)
+        ) {
           setStatus("down");
         }
       });
