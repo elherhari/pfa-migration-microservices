@@ -84,7 +84,8 @@ const PLACEHOLDER_SECTIONS =
       section !== "analysis" &&
       section !== "clustering" &&
       section !== "graph" &&
-      section !== "metrics"
+      section !== "metrics" &&
+      section !== "decision"
   );
 
 function projectPath(
@@ -642,6 +643,27 @@ describe("App - route du graphe", () => {
   });
 });
 
+describe("App - route d'aide à la décision", () => {
+  it("affiche les recommandations", async () => {
+    renderApp({ path: projectPath(PROJECT_A, "decision") });
+    expect(await within(getMain()).findByRole("region", {
+      name: "Synthèse de la décision",
+    })).toBeInTheDocument();
+    expect(getMetrics).toHaveBeenCalledWith(PROJECT_A, 1, {
+      signal: expect.any(AbortSignal),
+    });
+    expectActiveLink("Aide à la décision");
+    await expectApiConnected();
+  });
+
+  it("affiche l'identifiant du projet", async () => {
+    renderApp({ path: projectPath(PROJECT_A, "decision") });
+    expect(await within(getMain()).findByText(PROJECT_A, { exact: true }))
+      .toBeInTheDocument();
+    await within(getMain()).findByRole("region", { name: "Synthèse de la décision" });
+  });
+});
+
 describe("App - route d'évaluation", () => {
   it("affiche l'évaluation fonctionnelle", async () => {
     renderApp({ path: projectPath(PROJECT_A, "metrics") });
@@ -768,7 +790,7 @@ describe("App - routes invalides et page 404", () => {
 
   expect(getGraph).not.toHaveBeenCalled();
   expect(getClustering).not.toHaveBeenCalled();
-} else if (section === "metrics") {
+} else if (section === "metrics" || section === "decision") {
   expect(within(getMain()).getByRole("heading", {
     name: "Identifiant du projet invalide", level: 1,
   })).toBeInTheDocument();
@@ -957,6 +979,10 @@ describe("App - navigation entre les pages", () => {
       name: "Graphe interactif simulé",
     })
   ).toBeInTheDocument();
+} else if (section === "decision") {
+  expect(await within(getMain()).findByRole("region", {
+    name: "Synthèse de la décision",
+  })).toBeInTheDocument();
 } else if (section === "metrics") {
   expect(await within(getMain()).findByRole("region", {
     name: "Résumé de l'évaluation",
