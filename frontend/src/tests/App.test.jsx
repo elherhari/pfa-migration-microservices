@@ -22,12 +22,14 @@ import App from "../App";
 import { checkHealth } from "../services/healthService";
 import {
   getAnalysis,
+  getGraph,
   getClustering,
 } from "../services/projectService";
 
 import {
   createClusteringResult,
 } from "./fixtures/clusteringFixtures";
+import { createGraphFixture } from "./fixtures/graphFixtures";
 import { ApiError } from "../services/apiErrors";
 
 vi.mock("../services/healthService", () => ({
@@ -40,11 +42,21 @@ vi.mock("../services/projectService", async (importOriginal) => {
   return {
     ...actual,
     getAnalysis: vi.fn(),
+    getGraph: vi.fn(),
     getClustering: vi.fn(async (projectId) =>
       createClusteringResult({ projectId })
     ),
   };
 });
+
+vi.mock("../components/graph/GraphCanvas", () => ({
+  default: () => (
+    <div
+      role="img"
+      aria-label="Graphe interactif simulé"
+    />
+  ),
+}));
 
 const STORAGE_KEY = "microshift:currentProjectId";
 
@@ -67,7 +79,8 @@ const PLACEHOLDER_SECTIONS =
   PROJECT_SECTIONS.filter(
     ([, section]) =>
       section !== "analysis" &&
-      section !== "clustering"
+      section !== "clustering" &&
+      section !== "graph"
   );
 
 function projectPath(
@@ -127,6 +140,12 @@ function renderApp({
   path = "/",
   storedProject = null,
 } = {}) {
+  getGraph.mockImplementation(async (projectId) =>
+    createGraphFixture(
+      createClusteringResult({ projectId })
+    )
+  );
+
   if (storedProject) {
     localStorage.setItem(
       STORAGE_KEY,
@@ -561,6 +580,60 @@ describe("App - routes projet en cours d'intégration", () => {
     }
   );
 });
+describe("App - route du graphe", () => {
+  it("affiche la page graphique fonctionnelle", async () => {
+    renderApp({
+      path: projectPath(PROJECT_A, "graph"),
+    });
+
+    expect(
+      await within(getMain()).findByRole("heading", {
+        name: "Graphe de dépendances",
+        level: 1,
+      })
+    ).toBeInTheDocument();
+
+    expect(
+      await within(getMain()).findByRole("img", {
+        name: "Graphe interactif simulé",
+      })
+    ).toBeInTheDocument();
+
+    expectActiveLink("Graphe interactif");
+
+    expect(getGraph).toHaveBeenCalledWith(
+      PROJECT_A,
+      { signal: expect.any(AbortSignal) }
+    );
+
+    expect(getClustering).toHaveBeenCalledWith(
+      PROJECT_A,
+      1,
+      { signal: expect.any(AbortSignal) }
+    );
+
+    await expectApiConnected();
+  });
+
+  it("affiche l'identifiant du projet dans le graphe", async () => {
+    renderApp({
+      path: projectPath(PROJECT_A, "graph"),
+    });
+
+    expect(
+      await within(getMain()).findByText(PROJECT_A, {
+        exact: true,
+      })
+    ).toBeInTheDocument();
+
+    expect(
+      await within(getMain()).findByRole("img", {
+        name: "Graphe interactif simulé",
+      })
+    ).toBeInTheDocument();
+  });
+});
+
 describe("App - route de décomposition", () => {
   it("affiche la page de décomposition fonctionnelle", async () => {
     renderApp({
@@ -645,6 +718,26 @@ describe("App - routes invalides et page 404", () => {
     })
   ).toHaveAttribute("href", "/upload");
 
+  expect(getClustering).not.toHaveBeenCalled();
+} else if (section === "graph") {
+  expect(
+    await within(getMain()).findByRole("heading", {
+      name: "Identifiant du projet invalide",
+      level: 1,
+    })
+  ).toBeInTheDocument();
+
+  expect(
+    within(getMain()).getByRole("alert")
+  ).toBeInTheDocument();
+
+  expect(
+    within(getMain()).getByRole("link", {
+      name: "Importer un projet",
+    })
+  ).toHaveAttribute("href", "/upload");
+
+  expect(getGraph).not.toHaveBeenCalled();
   expect(getClustering).not.toHaveBeenCalled();
 } else {
   expect(
@@ -814,6 +907,19 @@ describe("App - navigation entre les pages", () => {
   expect(
     await within(getMain()).findByRole("region", {
       name: "Résumé de la décomposition",
+    })
+  ).toBeInTheDocument();
+} else if (section === "graph") {
+  expect(
+    await within(getMain()).findByRole("heading", {
+      name: "Graphe de dépendances",
+      level: 1,
+    })
+  ).toBeInTheDocument();
+
+  expect(
+    await within(getMain()).findByRole("img", {
+      name: "Graphe interactif simulé",
     })
   ).toBeInTheDocument();
 } else {

@@ -38,8 +38,6 @@ import org.springframework.stereotype.Service;
 public class CodeAnalysisService {
 
     private final Path workspaceRoot;
-    private final JavaParser parser = new JavaParser(
-            new ParserConfiguration().setLanguageLevel(ParserConfiguration.LanguageLevel.JAVA_17));
 
     public CodeAnalysisService(@Value("${app.workspace-dir:workspaces}") String workspaceDir) {
         this.workspaceRoot = Path.of(workspaceDir).toAbsolutePath().normalize();
@@ -102,6 +100,11 @@ public class CodeAnalysisService {
     }
 
     private List<ParsedType> parseAll(Path sourceDir, List<String> errors) {
+        // Une instance indépendante pour chaque analyse.
+        JavaParser parser = new JavaParser(
+                new ParserConfiguration()
+                        .setLanguageLevel(ParserConfiguration.LanguageLevel.JAVA_17));
+
         List<Path> files;
         try (Stream<Path> walk = Files.walk(sourceDir)) {
             files = walk.filter(Files::isRegularFile)
