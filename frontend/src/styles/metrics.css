@@ -1,0 +1,44 @@
+.ms-metrics-page { max-width: 1280px; margin: 0 auto; padding: 24px 16px 42px; color: #17263b; display: grid; gap: 20px; font-size: 14px; }
+.ms-metrics-page h1 { font-size: clamp(1.45rem, 3vw, 2rem); margin: 0 0 8px; line-height: 1.25; }
+.ms-metrics-page h2 { font-size: 1.1rem; margin: 0 0 12px; }
+.ms-metrics-page h3 { font-size: .9rem; margin: 0 0 10px; }
+.ms-metrics-page p { margin: 6px 0 12px; line-height: 1.55; color: #52657b; }
+.ms-metrics-page code { overflow-wrap: anywhere; }
+.ms-metrics-header, .ms-metrics-navigation { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.ms-metrics-page .ms-metrics-kicker { color: #2563eb; font-weight: 700; font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; }
+.ms-metrics-panel, .ms-metrics-score, .ms-metrics-criterion { background: #fff; border: 1px solid #dce4ef; border-radius: 12px; padding: 20px; min-width: 0; box-shadow: 0 2px 8px #152d4d08; }
+.ms-metrics-overview { display: grid; grid-template-columns: minmax(250px, .85fr) minmax(0, 1.5fr); gap: 16px; }
+.ms-metrics-score { background: #102642; color: #fff; border-color: #102642; }
+.ms-metrics-score p, .ms-metrics-score dt { color: #c8d9ed; }
+.ms-metrics-score > strong { font-size: 3.25rem; display: block; margin-bottom: 16px; line-height: 1.2; }
+.ms-metrics-score small { font-size: 1.1rem; color: #c8d9ed; }
+.ms-metrics-criteria, .ms-metrics-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.ms-metrics-criterion > strong { display: block; font-size: 1.65rem; margin: 12px 0; }
+.ms-metric-track { background: #e1e8f2; border-radius: 8px; height: 8px; overflow: hidden; }
+.ms-metric-fill { background: #2563eb; height: 100%; border-radius: inherit; }
+.ms-metrics-score .ms-metric-fill { background: #58a5ff; }
+.ms-metrics-score .ms-metric-track { background: #39516c; }
+.ms-metrics-kpis, .ms-metrics-facts { display: flex; gap: 16px; flex-wrap: wrap; margin: 16px 0; }
+.ms-metrics-kpis > div, .ms-metrics-facts > div { flex: 1 1 100px; }
+.ms-metrics-kpis dt, .ms-metrics-facts dt { font-size: .78rem; }
+.ms-metrics-kpis dd, .ms-metrics-facts dd { font-weight: 700; font-size: 1.2rem; margin: 5px 0 0; }
+.ms-metrics-facts > div { padding: 10px; background: #f2f6fc; border-radius: 8px; }
+.ms-metrics-table-wrap { overflow-x: auto; }
+.ms-metrics-page table { border-collapse: collapse; width: 100%; font-size: .85rem; }
+.ms-metrics-page th, .ms-metrics-page td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #e3eaf3; vertical-align: middle; }
+.ms-metrics-page th { color: #456078; background: #f3f6fb; font-weight: 700; white-space: nowrap; }
+.ms-metrics-cell-bar { min-width: 100px; display: grid; gap: 4px; }
+.ms-metrics-page .ms-metrics-warning, .ms-metrics-warning-list { color: #8a4b09; background: #fff7e5; border-radius: 8px; padding: 10px 14px; }
+.ms-metrics-warning-list { padding-left: 30px; }
+.ms-metrics-page li { margin: 8px 0; line-height: 1.5; }
+.ms-metrics-page details { padding: 10px 0; color: #456078; }
+.ms-metrics-page summary { cursor: pointer; font-weight: 600; }
+.ms-metrics-page .ms-metrics-button { display: inline-flex; align-items: center; background: #2563eb; color: #fff; border: 1px solid #2563eb; border-radius: 8px; padding: 10px 16px; font-weight: 600; text-decoration: none; cursor: pointer; }
+.ms-metrics-button:disabled { opacity: .5; cursor: wait; }
+.ms-metrics-page a:not(.ms-metrics-button) { color: #1d4ed8; font-weight: 600; }
+.ms-metrics-page :focus-visible { outline: 3px solid #60a5fa; outline-offset: 3px; }
+.ms-metrics-baseline { border-top: 1px solid #e3eaf3; padding-top: 14px; }
+.ms-metrics-baseline-row { display: grid; align-items: center; grid-template-columns: minmax(120px, 1fr) minmax(0, 2fr) 64px; gap: 14px; padding: 12px 0; }
+.ms-metrics-baseline-row b { text-align: right; }
+@media (max-width: 850px) { .ms-metrics-overview, .ms-metrics-two { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .ms-metrics-criteria { grid-template-columns: 1fr; } .ms-metrics-panel, .ms-metrics-score, .ms-metrics-criterion { padding: 14px; } .ms-metrics-baseline-row { grid-template-columns: 1fr 60px; } .ms-metrics-baseline-row .ms-metric-track { grid-column: 1; grid-row: 2; } }

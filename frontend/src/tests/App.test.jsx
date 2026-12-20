@@ -23,6 +23,7 @@ import { checkHealth } from "../services/healthService";
 import {
   getAnalysis,
   getGraph,
+  getMetrics,
   getClustering,
 } from "../services/projectService";
 
@@ -30,6 +31,7 @@ import {
   createClusteringResult,
 } from "./fixtures/clusteringFixtures";
 import { createGraphFixture } from "./fixtures/graphFixtures";
+import { createMetricsResult } from "./fixtures/metricsFixtures";
 import { ApiError } from "../services/apiErrors";
 
 vi.mock("../services/healthService", () => ({
@@ -43,6 +45,7 @@ vi.mock("../services/projectService", async (importOriginal) => {
     ...actual,
     getAnalysis: vi.fn(),
     getGraph: vi.fn(),
+    getMetrics: vi.fn(),
     getClustering: vi.fn(async (projectId) =>
       createClusteringResult({ projectId })
     ),
@@ -80,7 +83,8 @@ const PLACEHOLDER_SECTIONS =
     ([, section]) =>
       section !== "analysis" &&
       section !== "clustering" &&
-      section !== "graph"
+      section !== "graph" &&
+      section !== "metrics"
   );
 
 function projectPath(
@@ -144,6 +148,10 @@ function renderApp({
     createGraphFixture(
       createClusteringResult({ projectId })
     )
+  );
+
+  getMetrics.mockImplementation(async (projectId, resolution = 1) =>
+    createMetricsResult({ projectId, resolution })
   );
 
   if (storedProject) {
@@ -634,6 +642,27 @@ describe("App - route du graphe", () => {
   });
 });
 
+describe("App - route d'évaluation", () => {
+  it("affiche l'évaluation fonctionnelle", async () => {
+    renderApp({ path: projectPath(PROJECT_A, "metrics") });
+    expect(await within(getMain()).findByRole("region", {
+      name: "Résumé de l'évaluation",
+    })).toBeInTheDocument();
+    expect(getMetrics).toHaveBeenCalledWith(PROJECT_A, 1, {
+      signal: expect.any(AbortSignal),
+    });
+    expectActiveLink("Évaluation");
+    await expectApiConnected();
+  });
+
+  it("affiche l'identifiant du projet évalué", async () => {
+    renderApp({ path: projectPath(PROJECT_A, "metrics") });
+    expect(await within(getMain()).findByText(PROJECT_A, { exact: true }))
+      .toBeInTheDocument();
+    await within(getMain()).findByRole("region", { name: "Résumé de l'évaluation" });
+  });
+});
+
 describe("App - route de décomposition", () => {
   it("affiche la page de décomposition fonctionnelle", async () => {
     renderApp({
@@ -739,6 +768,12 @@ describe("App - routes invalides et page 404", () => {
 
   expect(getGraph).not.toHaveBeenCalled();
   expect(getClustering).not.toHaveBeenCalled();
+} else if (section === "metrics") {
+  expect(within(getMain()).getByRole("heading", {
+    name: "Identifiant du projet invalide", level: 1,
+  })).toBeInTheDocument();
+  expect(within(getMain()).getByRole("alert")).toBeInTheDocument();
+  expect(getMetrics).not.toHaveBeenCalled();
 } else {
   expect(
     within(getMain()).getByRole("heading", {
@@ -922,6 +957,10 @@ describe("App - navigation entre les pages", () => {
       name: "Graphe interactif simulé",
     })
   ).toBeInTheDocument();
+} else if (section === "metrics") {
+  expect(await within(getMain()).findByRole("region", {
+    name: "Résumé de l'évaluation",
+  })).toBeInTheDocument();
 } else {
   expect(
     within(getMain()).getByRole("heading", {

@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react";
 import ClusteringPage from "./pages/ClusteringPage";
+import MetricsPage from "./pages/MetricsPage";
 import {
   BrowserRouter,
   Routes,
@@ -50,13 +51,15 @@ export default function App() {
                 </Suspense>
               }
             />
+            <Route path="/projects/:projectId/metrics" element={<MetricsPage />} />
 
             {PROJECT_SECTIONS
               .filter(
                 (section) =>
                   section.key !== "analysis" &&
 section.key !== "clustering" &&
-                  section.key !== "graph"
+                  section.key !== "graph" &&
+                  section.key !== "metrics"
               )
               .map((section) => (
                 <Route
