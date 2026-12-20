@@ -32,7 +32,7 @@ function validateResolution(resolution) {
   return resolution;
 }
 
-function validateUploadFile(file) {
+export function validateUploadFile(file)  {
   if (
     typeof File === "undefined" ||
     !(file instanceof File)
