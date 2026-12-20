@@ -32,6 +32,7 @@ import {
 } from "./fixtures/clusteringFixtures";
 import { createGraphFixture } from "./fixtures/graphFixtures";
 import { createMetricsResult } from "./fixtures/metricsFixtures";
+import { createReportFixture } from "./fixtures/reportFixtures";
 import { ApiError } from "../services/apiErrors";
 
 vi.mock("../services/healthService", () => ({
@@ -78,15 +79,6 @@ const PROJECT_SECTIONS = [
   ["Rapport", "report"],
 ];
 
-const PLACEHOLDER_SECTIONS =
-  PROJECT_SECTIONS.filter(
-    ([, section]) =>
-      section !== "analysis" &&
-      section !== "clustering" &&
-      section !== "graph" &&
-      section !== "metrics" &&
-      section !== "decision"
-  );
 
 function projectPath(
   projectId = PROJECT_A,
@@ -144,6 +136,7 @@ function createDeferred() {
 function renderApp({
   path = "/",
   storedProject = null,
+  reportProject = null,
 } = {}) {
   getGraph.mockImplementation(async (projectId) =>
     createGraphFixture(
@@ -154,6 +147,14 @@ function renderApp({
   getMetrics.mockImplementation(async (projectId, resolution = 1) =>
     createMetricsResult({ projectId, resolution })
   );
+
+  if (reportProject) {
+    const fixture = createReportFixture(reportProject);
+    getAnalysis.mockResolvedValue(fixture.analysis);
+    getGraph.mockResolvedValue(fixture.graph);
+    getClustering.mockResolvedValue(fixture.clustering);
+    getMetrics.mockResolvedValue(fixture.metrics);
+  }
 
   if (storedProject) {
     localStorage.setItem(
@@ -533,61 +534,23 @@ describe("App - route Analyse", () => {
   });
 });
 
-describe("App - routes projet en cours d'intégration", () => {
-  it.each(PLACEHOLDER_SECTIONS)(
-    "affiche la page placeholder de %s",
-    async (label, section) => {
-      renderApp({
-        path: projectPath(PROJECT_A, section),
-      });
+describe("App - route rapport", () => {
+  it("affiche le rapport fonctionnel", async () => {
+    renderApp({ path: projectPath(PROJECT_A, "report"), reportProject: PROJECT_A });
+    expect(await within(getMain()).findByRole("region", {
+      name: "Rapport de migration généré",
+    })).toBeInTheDocument();
+    expect(within(getMain()).getByRole("button", { name: "Exporter en PDF" })).toBeEnabled();
+    expectActiveLink("Rapport");
+    await expectApiConnected();
+  });
 
-      expect(
-        within(getMain()).getByRole("heading", {
-          level: 1,
-        })
-      ).toBeInTheDocument();
-
-      expect(
-        within(getMain()).getByRole("heading", {
-          name: "Fonctionnalité en cours d'intégration",
-        })
-      ).toBeInTheDocument();
-
-      expect(
-        within(getMain()).getByText(
-          "Développement en cours"
-        )
-      ).toBeInTheDocument();
-
-      expectActiveLink(label);
-
-      expectPath(
-        projectPath(PROJECT_A, section)
-      );
-
-      await expectApiConnected();
-
-      expect(getAnalysis).not.toHaveBeenCalled();
-    }
-  );
-
-  it.each(PLACEHOLDER_SECTIONS)(
-    "affiche l'identifiant du projet dans %s",
-    async (_label, section) => {
-      renderApp({
-        path: projectPath(PROJECT_A, section),
-      });
-
-      expect(
-        within(getMain()).getByText(
-          PROJECT_A,
-          { exact: true }
-        )
-      ).toBeInTheDocument();
-
-      await expectApiConnected();
-    }
-  );
+  it("affiche l'identifiant du projet dans le rapport", async () => {
+    renderApp({ path: projectPath(PROJECT_A, "report"), reportProject: PROJECT_A });
+    expect(await within(getMain()).findByText(PROJECT_A, { exact: true })).toBeInTheDocument();
+    expect(getMetrics).toHaveBeenCalledWith(PROJECT_A, 1, { signal: expect.any(AbortSignal) });
+    await expectApiConnected();
+  });
 });
 describe("App - route du graphe", () => {
   it("affiche la page graphique fonctionnelle", async () => {
@@ -790,7 +753,7 @@ describe("App - routes invalides et page 404", () => {
 
   expect(getGraph).not.toHaveBeenCalled();
   expect(getClustering).not.toHaveBeenCalled();
-} else if (section === "metrics" || section === "decision") {
+} else if (section === "metrics" || section === "decision" || section === "report") {
   expect(within(getMain()).getByRole("heading", {
     name: "Identifiant du projet invalide", level: 1,
   })).toBeInTheDocument();
@@ -934,6 +897,7 @@ describe("App - navigation entre les pages", () => {
 
       renderApp({
         storedProject: PROJECT_A,
+        reportProject: section === "report" ? PROJECT_A : null,
       });
 
       await expectApiConnected();
@@ -988,11 +952,9 @@ describe("App - navigation entre les pages", () => {
     name: "Résumé de l'évaluation",
   })).toBeInTheDocument();
 } else {
-  expect(
-    within(getMain()).getByRole("heading", {
-      name: "Fonctionnalité en cours d'intégration",
-    })
-  ).toBeInTheDocument();
+  expect(await within(getMain()).findByRole("region", {
+    name: "Rapport de migration généré",
+  })).toBeInTheDocument();
 }
     }
   );
