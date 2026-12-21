@@ -1,0 +1,40 @@
+.ms-report-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.ms-report-secondary { border: 1px solid #c9d7e8; border-radius: 8px; padding: 10px 16px; color: #1d4ed8; background: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.ms-report-secondary:disabled, .ms-report-actions button:disabled { opacity: .55; cursor: not-allowed; }
+.ms-report-document { background: #fff; border: 1px solid #dce4ef; border-radius: 14px; padding: clamp(18px, 4vw, 48px); box-shadow: 0 3px 14px #152d4d0b; overflow-wrap: anywhere; }
+.ms-report-cover { border-bottom: 3px solid #2563eb; padding-bottom: 22px; margin-bottom: 20px; }
+.ms-report-brand { color: #235bb9; font-size: .83rem; font-weight: 700; }
+.ms-report-page .ms-report-title { font-size: clamp(1.4rem, 3vw, 2rem); margin: 14px 0; max-width: 850px; line-height: 1.25; }
+.ms-report-section { padding: 20px 0; border-bottom: 1px solid #e3ebf5; }
+.ms-report-section > h2 { color: #143e80; font-size: 1.22rem; }
+.ms-report-section h3 { margin-top: 18px; font-size: .97rem; }
+.ms-report-section h4 { margin: 12px 0 8px; font-size: .9rem; }
+.ms-report-facts { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; margin: 14px 0; }
+.ms-report-facts > div { background: #f2f6fc; border: 1px solid #e4ebf5; border-radius: 6px; padding: 10px; }
+.ms-report-facts dt { font-size: .78rem; color: #52657b; }
+.ms-report-facts dd { margin: 7px 0 0; font-size: 1.08rem; font-weight: 700; }
+.ms-report-cluster { margin: 14px 0; }
+.ms-report-notice { padding: 12px 15px; border: 1px solid #ecd6ab; background: #fff7e8; color: #80500d; border-radius: 7px; }
+.ms-report-recommendations { padding-left: 24px; }
+.ms-report-recommendations li { margin-bottom: 15px; }
+.ms-report-footer { padding-top: 16px; font-size: .8rem; color: #52657b; }
+@media (max-width: 730px) { .ms-report-facts { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@page microshift-report { size: A4; margin: 14mm; }
+@media print {
+  html:has(.ms-report-document), body:has(.ms-report-document) { height: auto !important; overflow: visible !important; margin: 0 !important; background: white !important; }
+  body:has(.ms-report-document) *:not(:has(.ms-report-document)):not(.ms-report-document):not(.ms-report-document *) { display: none !important; }
+  body:has(.ms-report-document) *:has(.ms-report-document) { display: block !important; position: static !important; width: auto !important; height: auto !important; max-width: none !important; min-width: 0 !important; max-height: none !important; min-height: 0 !important; overflow: visible !important; margin: 0 !important; padding: 0 !important; background: white !important; box-shadow: none !important; transform: none !important; }
+  .ms-report-document { page: microshift-report; width: 100% !important; max-width: none !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; border: 0 !important; overflow: visible !important; color: #17263b; font-size: 10pt; }
+  .ms-report-document .ms-report-title { font-size: 20pt; }
+  .ms-report-document h2 { font-size: 14pt; }
+  .ms-report-document h3, .ms-report-document h4 { break-after: avoid; }
+  .ms-report-document h2 { break-after: avoid; }
+  .ms-report-cover, .ms-report-facts > div, .ms-report-notice, .ms-report-recommendations li { break-inside: avoid; }
+  .ms-report-document .ms-metrics-table-wrap { overflow: visible !important; }
+  .ms-report-document table { width: 100%; table-layout: fixed; font-size: 8.5pt; }
+  .ms-report-document th, .ms-report-document td { padding: 6px; white-space: normal; overflow-wrap: anywhere; }
+  .ms-report-document thead { display: table-header-group; }
+  .ms-report-document tr { break-inside: avoid; }
+  .ms-report-document .ms-report-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ms-report-document { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
