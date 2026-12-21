@@ -1,3 +1,4 @@
+import ClusteringPage from "./pages/ClusteringPage";
 import {
   BrowserRouter,
   Routes,
@@ -34,11 +35,15 @@ export default function App() {
               path="/projects/:projectId/analysis"
               element={<AnalysisPage />}
             />
-
+            <Route
+  path="/projects/:projectId/clustering"
+  element={<ClusteringPage />}
+/>
             {PROJECT_SECTIONS
               .filter(
                 (section) =>
-                  section.key !== "analysis"
+                  section.key !== "analysis" &&
+section.key !== "clustering"
               )
               .map((section) => (
                 <Route
