@@ -1,22 +1,16 @@
-import {
-  useState,
-  useEffect,
-  useCallback,
-} from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { getAnalysis } from "../services/projectService";
+import { isCancelledError } from "../services/apiErrors";
+import { isValidProjectId } from "../utils/projectRoutes";
 
 import {
-  isCancelledError,
-} from "../services/apiErrors";
-
-import {
-  isValidProjectId,
-} from "../utils/projectRoutes";
+  isValidAnalysisResponse,
+  INVALID_ANALYSIS_RESPONSE_MESSAGE,
+} from "../utils/analysisValidator";
 
 export default function useAnalysis(projectId) {
   const [attempt, setAttempt] = useState(0);
-
   const [result, setResult] = useState(null);
 
   const validProjectId = isValidProjectId(projectId);
@@ -30,9 +24,9 @@ export default function useAnalysis(projectId) {
 
   const data = currentResult?.data ?? null;
 
-  const error = validProjectId
-    ? currentResult?.error ?? null
-    : "L'identifiant du projet est invalide.";
+  const error = !validProjectId
+    ? "L'identifiant du projet est invalide."
+    : currentResult?.error ?? null;
 
   const loading =
     validProjectId && currentResult === null;
@@ -46,16 +40,23 @@ export default function useAnalysis(projectId) {
 
     let active = true;
 
-    async function fetchAnalysis() {
+    async function loadAnalysis() {
       try {
-        const response = await getAnalysis(
-          projectId,
-          {
-            signal: controller.signal,
-          }
-        );
+        const response = await getAnalysis(projectId, {
+          signal: controller.signal,
+        });
 
         if (!active || controller.signal.aborted) {
+          return;
+        }
+
+        if (!isValidAnalysisResponse(response, projectId)) {
+          setResult({
+            requestKey,
+            data: null,
+            error: INVALID_ANALYSIS_RESPONSE_MESSAGE,
+          });
+
           return;
         }
 
@@ -65,25 +66,22 @@ export default function useAnalysis(projectId) {
           error: null,
         });
       } catch (err) {
-        if (
-          !active ||
-          controller.signal.aborted ||
-          isCancelledError(err)
-        ) {
+        if (!active || controller.signal.aborted) {
           return;
         }
 
         setResult({
           requestKey,
           data: null,
-          error:
-            err.message ||
-            "Impossible de récupérer l'analyse du projet.",
+          error: isCancelledError(err)
+            ? "La requête d'analyse a été annulée. Veuillez réessayer."
+            : err?.message ||
+              "Impossible de récupérer l'analyse du projet.",
         });
       }
     }
 
-    fetchAnalysis();
+    loadAnalysis();
 
     return () => {
       active = false;

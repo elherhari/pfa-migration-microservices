@@ -4,7 +4,6 @@ import { Menu, RefreshCw } from "lucide-react";
 
 import { getPageLabel } from "../../utils/projectRoutes";
 import { checkHealth } from "../../services/healthService";
-import { isCancelledError } from "../../services/apiErrors";
 
 export default function Header({ onMenuClick }) {
   const location = useLocation();
@@ -27,11 +26,8 @@ export default function Header({ onMenuClick }) {
           );
         }
       })
-      .catch((error) => {
-        if (
-          !controller.signal.aborted &&
-          !isCancelledError(error)
-        ) {
+      .catch(() => {
+        if (!controller.signal.aborted) {
           setStatus("down");
         }
       });

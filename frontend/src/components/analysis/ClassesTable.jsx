@@ -36,6 +36,15 @@ export default function ClassesTable({
       classes.map((item) => item.type)
     )].sort();
   }, [classes]);
+  // Réinitialiser un type qui n'existe plus.
+  if (
+    selectedType !== "ALL" &&
+    !availableTypes.includes(selectedType)
+  ) {
+    setSelectedType("ALL");
+    setPage(1);
+  }
+
 
   const filteredClasses = useMemo(() => {
     return filterClasses(
@@ -53,7 +62,12 @@ export default function ClassesTable({
     Math.ceil(filteredClasses.length / pageSize)
   );
 
+  // Conserver définitivement une page valide.
   const currentPage = Math.min(page, totalPages);
+
+  if (page !== currentPage) {
+    setPage(currentPage);
+  }
 
   const startIndex =
     (currentPage - 1) * pageSize;

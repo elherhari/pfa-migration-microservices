@@ -30,10 +30,6 @@ function readStoredProjectId() {
 export default function ProjectProvider({ children }) {
   const location = useLocation();
 
-  const [storedProjectId, setStoredProjectId] = useState(
-    readStoredProjectId
-  );
-
   const projectRoute = getProjectRoute(location.pathname);
 
   const routeProjectId =
@@ -41,6 +37,11 @@ export default function ProjectProvider({ children }) {
     isValidProjectId(projectRoute.projectId)
       ? projectRoute.projectId.toLowerCase()
       : null;
+
+  // Initialisation : l'UUID de l'URL est prioritaire.
+  const [storedProjectId, setStoredProjectId] = useState(
+    () => routeProjectId || readStoredProjectId()
+  );
 
   const [previousRouteId, setPreviousRouteId] =
     useState(routeProjectId);

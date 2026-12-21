@@ -47,6 +47,14 @@ export default function DependenciesTable({
       )
     );
   }, [dependencies]);
+  // Réinitialiser une nature qui n'existe plus.
+  if (
+    selectedKind !== "ALL" &&
+    !availableKinds.includes(selectedKind)
+  ) {
+    setSelectedKind("ALL");
+    setPage(1);
+  }
 
   const filteredDependencies = useMemo(() => {
     return filterDependencies(
@@ -87,7 +95,12 @@ export default function DependenciesTable({
     )
   );
 
+  // Conserver définitivement une page valide.
   const currentPage = Math.min(page, totalPages);
+
+  if (page !== currentPage) {
+    setPage(currentPage);
+  }
 
   const startIndex =
     (currentPage - 1) * pageSize;

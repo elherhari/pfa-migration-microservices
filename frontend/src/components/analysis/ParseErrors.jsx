@@ -1,4 +1,5 @@
 import {
+  useId,
   useState,
 } from "react";
 
@@ -19,7 +20,15 @@ export default function ParseErrors({
   const [expanded, setExpanded] =
     useState(false);
 
+  const errorListId = useId();
+
   const errorCount = errors.length;
+
+  // Réinitialiser l'expansion lorsque toutes
+  // les erreurs ont disparu.
+  if (errorCount === 0 && expanded) {
+    setExpanded(false);
+  }
 
   if (errorCount === 0) {
     return (
@@ -77,7 +86,7 @@ export default function ParseErrors({
           type="button"
           className="analysis-parse-toggle"
           aria-expanded={expanded}
-          aria-controls="analysis-parse-errors"
+          aria-controls={errorListId}
           onClick={() =>
             setExpanded((previous) => !previous)
           }
@@ -100,7 +109,7 @@ export default function ParseErrors({
         </button>
 
         <div
-          id="analysis-parse-errors"
+          id={errorListId}
           hidden={!expanded}
         >
           <ol className="analysis-parse-error-list">
