@@ -1,0 +1,39 @@
+.ms-decision-hero { display: grid; grid-template-columns: minmax(0, 1fr) 180px; gap: 22px; align-items: center; background: #f4f8ff; border-color: #bed6fb; }
+.ms-decision-status { display: inline-block; background: #e2edff; color: #17499e; border-radius: 6px; padding: 5px 9px; font-size: .78rem; font-weight: 700; margin-bottom: 14px; }
+.ms-decision-page .ms-decision-hero h2 { font-size: 1.42rem; }
+.ms-decision-score { color: #fff; background: #102642; padding: 16px; border-radius: 10px; text-align: center; display: grid; gap: 4px; }
+.ms-decision-score strong { font-size: 2.1rem; font-weight: 700; }
+.ms-decision-score span { color: #d0e1f8; }
+.ms-decision-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; }
+.ms-decision-facts > div { display: grid; gap: 8px; }
+.ms-decision-facts span { color: #52657b; font-size: .8rem; }
+.ms-decision-facts strong { font-size: 1.5rem; }
+.ms-decision-comparisons { display: grid; }
+.ms-decision-comparison { display: grid; grid-template-columns: minmax(0, 1fr) 120px 125px; align-items: center; gap: 12px; padding: 13px 0; border-top: 1px solid #e2e9f2; }
+.ms-decision-delta { color: #1e4c8d; font-weight: 600; font-size: .84rem; text-align: right; }
+.ms-decision-filter { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.ms-decision-filter label { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.ms-decision-filter select { font: inherit; color: #17263b; padding: 8px; border-radius: 7px; background: #fff; border: 1px solid #cbd8e7; }
+.ms-decision-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 12px 0; }
+.ms-decision-item { border: 1px solid #dce4ef; border-radius: 9px; padding: 15px; }
+.ms-decision-badge { display: inline-block; border-radius: 5px; font-size: .75rem; font-weight: 700; padding: 5px 8px; margin-bottom: 9px; }
+.ms-decision-first { color: #83510e; background: #fff1d4; }
+.ms-decision-plan { color: #1c4f99; background: #e8f1ff; }
+.ms-decision-page .ms-decision-item p:last-child { margin-bottom: 0; }
+.ms-decision-highlight { padding: 12px; border: 1px solid #c3d8f8; border-radius: 8px; background: #f4f8ff; }
+.ms-decision-pilot { display: flex; justify-content: space-between; gap: 16px; background: #ecf5ff; border: 1px solid #c0d8f6; padding: 16px; border-radius: 9px; align-items: center; flex-wrap: wrap; }
+.ms-decision-pilot > div:last-child { display: grid; gap: 5px; }
+.ms-decision-pilot strong { font-size: 1.65rem; }
+.ms-decision-pilot h3 { margin-top: 5px; font-size: 1.15rem; }
+.ms-decision-pilot span { font-size: .8rem; color: #52657b; }
+.ms-decision-check-progress { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 8px; }
+.ms-decision-check-progress button { cursor: pointer; background: #fff; color: #17499e; border: 1px solid #c3d8f8; border-radius: 6px; padding: 7px 10px; font: inherit; }
+.ms-decision-check-progress button:disabled { opacity: .5; cursor: default; }
+.ms-decision-page progress { width: 100%; height: 9px; display: block; accent-color: #2563eb; }
+.ms-decision-checklist { display: grid; gap: 8px; margin: 15px 0; }
+.ms-decision-check { display: flex; align-items: flex-start; gap: 10px; border: 1px solid #e0e8f1; border-radius: 8px; padding: 13px; cursor: pointer; }
+.ms-decision-check input { margin-top: 3px; accent-color: #2563eb; width: 17px; height: 17px; flex: 0 0 17px; }
+.ms-decision-check > span { display: grid; gap: 5px; }
+.ms-decision-check > span > span { color: #52657b; line-height: 1.4; }
+@media (max-width: 850px) { .ms-decision-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ms-decision-list { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .ms-decision-hero { grid-template-columns: 1fr; } .ms-decision-comparison { grid-template-columns: minmax(0, 1fr) auto; } .ms-decision-delta { grid-column: 1 / -1; text-align: left; } }
