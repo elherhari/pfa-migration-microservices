@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import ClusteringPage from "./pages/ClusteringPage";
 import {
   BrowserRouter,
@@ -14,6 +15,8 @@ import UploadPage from "./pages/UploadPage";
 import AnalysisPage from "./pages/AnalysisPage";
 import PlaceholderPage from "./pages/PlaceholderPage";
 import NotFoundPage from "./pages/NotFoundPage";
+
+const GraphPage = lazy(() => import("./pages/GraphPage"));
 
 export default function App() {
   return (
@@ -39,11 +42,21 @@ export default function App() {
   path="/projects/:projectId/clustering"
   element={<ClusteringPage />}
 />
+            <Route
+              path="/projects/:projectId/graph"
+              element={
+                <Suspense fallback={<p>Chargement du graphe...</p>}>
+                  <GraphPage />
+                </Suspense>
+              }
+            />
+
             {PROJECT_SECTIONS
               .filter(
                 (section) =>
                   section.key !== "analysis" &&
-section.key !== "clustering"
+section.key !== "clustering" &&
+                  section.key !== "graph"
               )
               .map((section) => (
                 <Route
