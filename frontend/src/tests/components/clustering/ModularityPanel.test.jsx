@@ -1,6 +1,6 @@
 
 import { describe, expect, it } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { render as renderView, fireEvent, screen, within } from "@testing-library/react";
 
 import ModularityPanel from "../../../components/clustering/ModularityPanel";
 
@@ -30,6 +30,13 @@ const SCENARIOS = [
   ["refined", createRefinedClustering],
 ];
 
+// Opening the details preserves all previous numeric and edge-case assertions.
+function render(ui) {
+  const result = renderView(ui);
+  fireEvent.click(screen.getByRole("button", { name: "Détails de modularité et raffinement" }));
+  return result;
+}
+
 function renderModularity(overrides = {}) {
   const clustering = createClusteringResult(overrides);
 
@@ -53,7 +60,23 @@ describe("ModularityPanel", () => {
     ).toBeInTheDocument();
   });
 
-  it("renders the two modularity cards", () => {
+  it("shows the final modularity and keeps the initial value in collapsed details", () => {
+    renderView(<ModularityPanel clustering={createClusteringResult()} />);
+    const toggle = screen.getByRole("button", { name: "Détails de modularité et raffinement" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByRole("article", { name: "Modularité finale" })).toBeVisible();
+    expect(screen.queryByRole("article", { name: "Modularité Louvain" })).not.toBeInTheDocument();
+
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("article", { name: "Modularité Louvain" })).toBeVisible();
+
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("article", { name: "Modularité Louvain" })).not.toBeInTheDocument();
+  });
+
+  it("renders both modularity cards after opening the details", () => {
     renderModularity();
 
     expect(screen.getAllByRole("article")).toHaveLength(2);

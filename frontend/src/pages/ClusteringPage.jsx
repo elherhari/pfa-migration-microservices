@@ -1,5 +1,6 @@
 
 import "../styles/clustering.css";
+import "../styles/clustering-compact.css";
 
 import { useState } from "react";
 
@@ -30,6 +31,8 @@ import {
   isValidProjectId,
   buildProjectPath,
 } from "../utils/projectRoutes";
+
+import ClusteringDisclosure from "../components/clustering/ClusteringDisclosure";
 
 import ClusteringSummary from "../components/clustering/ClusteringSummary";
 
@@ -82,7 +85,7 @@ function ClusteringWorkspace({ projectId }) {
   }
 
   return (
-    <div className="clustering-page">
+    <div className="clustering-page clustering-page--compact">
       <div className="clustering-page-header">
         <div className="clustering-page-heading">
           <div className="clustering-page-icon">
@@ -210,19 +213,13 @@ function ClusteringWorkspace({ projectId }) {
             </div>
           </div>
 
-          <ClusteringSummary
-            clustering={data}
-          />
+          <ClusteringSummary clustering={data} />
 
-          <div className="clustering-page-overview">
-            <ModularityPanel
-              clustering={data}
-            />
+          {data.warnings.length > 0 && (
+            <ClusteringWarnings clustering={data} />
+          )}
 
-            <CategoryDistribution
-              clustering={data}
-            />
-          </div>
+          <ModularityPanel clustering={data} />
 
           <ClusterGrid
             clustering={data}
@@ -230,33 +227,32 @@ function ClusteringWorkspace({ projectId }) {
             onSelectCluster={setSelectedClusterId}
           />
 
-          <ClusterDetails
-            clustering={data}
-            selectedClusterId={activeClusterId}
-            onClose={() =>
-              setSelectedClusterId(null)
-            }
-          />
+          {activeClusterId && (
+            <ClusterDetails
+              clustering={data}
+              selectedClusterId={activeClusterId}
+              onClose={() => setSelectedClusterId(null)}
+            />
+          )}
 
-          <ExternalClassesPanel
-            clustering={data}
-          />
+          <ClusteringWeightsPanel clustering={data} />
 
-          <ClusterDependenciesPanel
-            clustering={data}
-          />
+          <div className="clustering-advanced">
+            <h2>Analyse détaillée</h2>
+            <ClusteringDisclosure label="Répartition détaillée des classes">
+              <CategoryDistribution clustering={data} />
+            </ClusteringDisclosure>
+            <ClusteringDisclosure label={`Classes non affectées exclusivement (${data.sharedClasses.length + data.transversalClasses.length + data.orphanClasses.length + data.entryPoints.length})`}>
+              <ExternalClassesPanel clustering={data} />
+            </ClusteringDisclosure>
+            <ClusteringDisclosure label={`Dépendances inter-clusters (${data.clusterDependencies.length})`}>
+              <ClusterDependenciesPanel clustering={data} />
+            </ClusteringDisclosure>
+          </div>
 
-          <ClusteringWeightsPanel
-            clustering={data}
-          />
-
-          <ClusteringWarnings
-            clustering={data}
-          />
-
-          <RefinementDecisions
-            clustering={data}
-          />
+          {data.refinementDecisions.length > 0 && (
+            <RefinementDecisions clustering={data} />
+          )}
         </div>
       ) : null}
 

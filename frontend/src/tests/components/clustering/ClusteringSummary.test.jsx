@@ -23,9 +23,7 @@ import {
 
 const INDICATORS = [
   ["Clusters proposés", "clusterCount"],
-  ["Classes analysées", "nodeCount"],
   ["Classes métier", "coreCount"],
-  ["Classes satellites", "satelliteCount"],
   ["Classes affectées", "assignedCount"],
   ["Groupes cycliques", "cyclicGroupCount"],
 ];
@@ -54,14 +52,14 @@ describe("ClusteringSummary", () => {
     ).toBeInTheDocument();
   });
 
-  it("renders exactly six indicator cards", () => {
+  it("renders exactly four indicator cards", () => {
     render(
       <ClusteringSummary
         clustering={createClusteringResult()}
       />
     );
 
-    expect(screen.getAllByRole("article")).toHaveLength(6);
+    expect(screen.getAllByRole("article")).toHaveLength(4);
   });
 
   describe.each(SCENARIOS)(
@@ -83,7 +81,9 @@ describe("ClusteringSummary", () => {
 
           expect(
             within(card).getByText(
-              formatNumber(summary[property]),
+              property === "assignedCount"
+                ? `${formatNumber(summary.assignedCount)} / ${formatNumber(summary.nodeCount)}`
+                : formatNumber(summary[property]),
               { exact: true }
             )
           ).toBeInTheDocument();
@@ -94,9 +94,7 @@ describe("ClusteringSummary", () => {
 
   it.each([
     ["Clusters proposés", "Microservices candidats"],
-    ["Classes analysées", "Classes du graphe de dépendances"],
     ["Classes métier", "Noyaux métier des clusters"],
-    ["Classes satellites", "Classes auxiliaires rattachées"],
     ["Classes affectées", "Classes métier et satellites"],
     ["Groupes cycliques", "Groupes conservés dans les clusters"],
   ])(
@@ -134,23 +132,7 @@ describe("ClusteringSummary", () => {
     ).toBeInTheDocument();
   });
 
-  it("displays the reference class count", () => {
-    render(
-      <ClusteringSummary
-        clustering={createLargeClustering()}
-      />
-    );
-
-    expect(
-      within(
-        screen.getByRole("article", {
-          name: "Classes analysées",
-        })
-      ).getByText("41")
-    ).toBeInTheDocument();
-  });
-
-  it("displays the reference assigned class count", () => {
+  it("displays the assigned and analyzed reference class counts", () => {
     render(
       <ClusteringSummary
         clustering={createLargeClustering()}
@@ -162,7 +144,7 @@ describe("ClusteringSummary", () => {
         screen.getByRole("article", {
           name: "Classes affectées",
         })
-      ).getByText("33")
+      ).getByText("33 / 41")
     ).toBeInTheDocument();
   });
 
@@ -182,9 +164,9 @@ describe("ClusteringSummary", () => {
     expect(
       within(
         screen.getByRole("article", {
-          name: "Classes analysées",
+          name: "Classes affectées",
         })
-      ).getByText("41")
+      ).getByText("33 / 41")
     ).toBeInTheDocument();
   });
 
@@ -197,7 +179,7 @@ describe("ClusteringSummary", () => {
 
     const icons = container.querySelectorAll("svg");
 
-    expect(icons).toHaveLength(6);
+    expect(icons).toHaveLength(4);
 
     icons.forEach((icon) => {
       expect(icon).toHaveAttribute("aria-hidden", "true");
