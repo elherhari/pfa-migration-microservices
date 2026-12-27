@@ -28,9 +28,9 @@ export default function MetricsOverview({ data }) {
             <h3>{METRIC_LABELS[criterion.key] ?? criterion.label}</h3>
             <strong>{criterion.applicable ? formatRatio(criterion.value) : "N/A"}</strong>
             <MetricBar value={criterion.applicable ? criterion.value : null} />
-            <p>Poids appliqué : {formatNumber(criterion.appliedWeight)} / 100 · nominal : {formatNumber(criterion.nominalWeight)}</p>
-            {criterion.lowSample && <p className="ms-metrics-warning">Échantillon faible</p>}
-            {criterion.note && <p>{criterion.note}</p>}
+            <p>Poids appliqué : {formatNumber(criterion.appliedWeight)} / 100{criterion.appliedWeight !== criterion.nominalWeight && <> · nominal : {formatNumber(criterion.nominalWeight)}</>}</p>
+            {criterion.note ? <p className={criterion.lowSample ? "ms-metrics-warning" : undefined}>{criterion.note}</p> :
+              criterion.lowSample && <p className="ms-metrics-warning">Échantillon faible : à interpréter avec prudence.</p>}
           </article>
         ))}
       </div>
