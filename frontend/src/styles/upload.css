@@ -513,3 +513,149 @@
 .upload-success-heading h2.upload-warning-title {
   color: #92400e;
 }
+/* Importation : mise en page compacte, sans modifier les états du transfert. */
+.upload-page {
+  gap: 18px;
+}
+
+.upload-page .upload-main-panel {
+  gap: 16px;
+  padding: 22px;
+}
+
+.upload-page .upload-dropzone {
+  min-height: 220px;
+  padding: 22px 16px;
+  gap: 10px;
+}
+
+.upload-page .upload-dropzone-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 15px;
+}
+
+.upload-page .upload-dropzone-icon svg {
+  width: 32px;
+  height: 32px;
+}
+
+.upload-page .upload-dropzone h2 {
+  font-size: 20px;
+}
+
+.upload-page .upload-submit-button {
+  min-height: 44px;
+}
+
+.upload-page .selected-file {
+  padding: 12px;
+  gap: 12px;
+}
+
+.upload-page .upload-progress-panel {
+  padding: 16px;
+  gap: 12px;
+}
+
+.upload-page .upload-information {
+  padding: 12px 16px;
+  gap: 10px;
+}
+
+.upload-page .upload-information h2 {
+  color: #1e40af;
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.upload-page .upload-information p {
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.upload-page .upload-resume {
+  padding: 12px 16px;
+}
+
+.upload-page .upload-success {
+  gap: 16px;
+}
+
+.upload-page .upload-success-heading {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 14px;
+  row-gap: 4px;
+  text-align: left;
+  padding: 0;
+}
+
+.upload-page .upload-success-icon {
+  grid-row: 1 / 3;
+  width: 56px;
+  height: 56px;
+}
+
+.upload-page .upload-success-icon svg {
+  width: 30px;
+  height: 30px;
+}
+
+.upload-page .upload-success-heading h2 {
+  font-size: 21px;
+  line-height: 1.3;
+}
+
+.upload-page .upload-result-grid {
+  gap: 12px;
+}
+
+.upload-page .upload-result-card {
+  padding: 14px;
+  gap: 6px;
+}
+
+.upload-page .upload-result-card strong {
+  font-size: 18px;
+}
+
+.upload-page .upload-result-id {
+  flex-direction: row;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding: 10px 12px;
+}
+
+@media (max-width: 600px) {
+  .upload-page .upload-main-panel {
+    padding: 14px;
+    gap: 14px;
+  }
+
+  .upload-page .upload-dropzone {
+    padding: 18px 12px;
+    min-height: 200px;
+  }
+
+  .upload-page .upload-dropzone h2 {
+    font-size: 18px;
+  }
+
+  .upload-page .upload-success-heading {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+    gap: 8px;
+  }
+
+  .upload-page .upload-success-icon {
+    grid-row: auto;
+  }
+
+  .upload-page .upload-result-card strong {
+    font-size: 16px;
+  }
+}

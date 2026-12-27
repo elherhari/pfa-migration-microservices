@@ -1,183 +1,86 @@
-import {
-  Upload,
-  Network,
-  FileCode,
-  ChartBar,
-  SlidersHorizontal,
-  ArrowRight,
-  Layers,
-  FileText,
-  Info,
-} from "lucide-react";
-
-import "../styles/home.css";
+import { Upload, ArrowRight, Info } from "lucide-react";
 import { Link } from "react-router-dom";
 
-const features = [
-  {
-    icon: FileCode,
-    title: "Analyse statique",
-    description:
-      "Identifier les classes Java, leurs rôles et leurs dépendances avec JavaParser.",
-    color: "blue",
-  },
-  {
-    icon: Network,
-    title: "Graphe de dépendances",
-    description:
-      "Représenter les relations structurelles entre les classes avec JGraphT.",
-    color: "purple",
-  },
-  {
-    icon: Layers,
-    title: "Décomposition intelligente",
-    description:
-      "Identifier des microservices candidats avec l'algorithme Louvain.",
-    color: "green",
-  },
-  {
-    icon: ChartBar,
-    title: "Évaluation quantitative",
-    description:
-      "Mesurer la cohésion, le couplage et la qualité de la décomposition.",
-    color: "orange",
-  },
-  {
-    icon: SlidersHorizontal,
-    title: "Aide à la décision",
-    description:
-      "Ajuster les propositions de décomposition et comparer les résultats.",
-    color: "cyan",
-  },
-  {
-    icon: FileText,
-    title: "Rapport de migration",
-    description:
-      "Synthétiser les résultats et les recommandations de migration.",
-    color: "pink",
-  },
-];
+import "../styles/home.css";
 
 const workflow = [
-  "Importer",
-  "Analyser",
-  "Décomposer",
-  "Évaluer",
-  "Valider",
+  {
+    title: "Importation",
+    description: "Déposer le code source Java au format ZIP.",
+  },
+  {
+    title: "Analyse statique",
+    description: "Identifier les classes et leurs dépendances avec JavaParser.",
+  },
+  {
+    title: "Décomposition",
+    description: "Proposer des microservices candidats avec Louvain et le raffinement.",
+  },
+  {
+    title: "Graphe interactif",
+    description: "Explorer les dépendances et les groupes de classes.",
+  },
+  {
+    title: "Évaluation",
+    description: "Évaluer la cohésion, le couplage et les autres critères structurels.",
+  },
+  {
+    title: "Aide à la décision",
+    description: "Consulter les recommandations et identifier un candidat pilote à étudier.",
+  },
+  {
+    title: "Rapport",
+    description: "Exporter la synthèse de l'analyse et les recommandations en PDF.",
+  },
 ];
 
 export default function HomePage() {
   return (
     <div className="home-page">
       <section className="page-heading">
-        <div className="page-eyebrow">
-          PLATEFORME D'ANALYSE ARCHITECTURALE
-        </div>
-
         <h1>Vue d'ensemble</h1>
-
-        <p>
-          Analysez votre application monolithique Java et
-          identifiez une décomposition adaptée vers les
-          microservices.
-        </p>
       </section>
 
       <section className="hero-section">
         <div className="hero-content">
-          <div className="hero-tag">
-            <Network size={16} />
-            Migration intelligente
-          </div>
-
-          <h2>
-            Du monolithe aux microservices
-          </h2>
-
+          <h2>Du monolithe aux microservices</h2>
           <p>
-            Une approche fondée sur l'analyse statique,
-            les graphes de dépendances et le clustering
-            pour accompagner vos décisions architecturales.
+            Analysez votre application monolithique Java et
+            identifiez des microservices candidats.
           </p>
 
           <Link className="hero-button" to="/upload">
-  <Upload size={19} />
-  Importer un projet ZIP
-  <ArrowRight size={18} />
-</Link>
-
-<small className="hero-note">
-  Commencez par importer votre application Java.
-</small>
-        </div>
-
-        <div className="hero-illustration" aria-hidden="true">
-          <Network size={150} strokeWidth={1} />
+            <Upload size={19} aria-hidden="true" />
+            Importer un projet ZIP
+            <ArrowRight size={18} aria-hidden="true" />
+          </Link>
         </div>
       </section>
 
-      <section className="workflow-section">
-        <h2>Processus de migration</h2>
-
-        <div className="workflow-steps">
-          {workflow.map((step, index) => (
-            <div className="workflow-step" key={step}>
-              <span className="workflow-number">
+      <section className="workflow-section" aria-labelledby="home-workflow-heading">
+        <h2 id="home-workflow-heading">Parcours d'analyse et de décision</h2>
+        <ol className="workflow-steps" role="list">
+          {workflow.map(({ title, description }, index) => (
+            <li className="workflow-step" key={title}>
+              <span className="workflow-number" aria-hidden="true">
                 {index + 1}
               </span>
-
-              <span>{step}</span>
-
-              {index < workflow.length - 1 && (
-                <ArrowRight
-                  size={17}
-                  className="workflow-arrow"
-                />
-              )}
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="features-section">
-        <div className="section-heading">
-          <h2>Fonctionnalités de la plateforme</h2>
-
-          <p>
-            Une démarche complète d'analyse et d'aide
-            à la décision architecturale.
-          </p>
-        </div>
-
-        <div className="features-grid">
-          {features.map(
-            ({ icon: Icon, title, description, color }) => (
-              <article className="feature-card" key={title}>
-                <div className={`feature-icon icon-${color}`}>
-                  <Icon size={25} />
-                </div>
-
+              <div>
                 <h3>{title}</h3>
                 <p>{description}</p>
-              </article>
-            )
-          )}
-        </div>
+              </div>
+            </li>
+          ))}
+        </ol>
       </section>
 
-      <section className="information-panel">
-        <Info size={22} />
-
-        <div>
-          <h3>Une plateforme d'aide à la décision</h3>
-
-          <p>
-            MicroShift propose et évalue des microservices
-            candidats. La plateforme ne génère pas
-            automatiquement des microservices exécutables.
-          </p>
-        </div>
-      </section>
+      <div className="home-scope-note">
+        <Info size={18} aria-hidden="true" />
+        <p>
+          MicroShift propose et évalue des microservices candidats.
+          La plateforme ne génère pas automatiquement des microservices exécutables.
+        </p>
+      </div>
     </div>
   );
 }
