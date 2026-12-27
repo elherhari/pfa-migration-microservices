@@ -538,11 +538,18 @@ describe("AnalysisPage - analyse réussie", () => {
 
     await waitForSuccess();
 
-    expect(
-      screen.getByRole("region", {
-        name: "État du parsing",
-      })
-    ).toBeInTheDocument();
+    const summary = screen.getByRole("region", {
+      name: "Indicateurs de l'analyse statique",
+    });
+    const errorCard = within(summary)
+      .getByText("Erreurs de parsing")
+      .closest("article");
+
+    expect(within(errorCard).getByText("0")).toBeVisible();
+    expect(within(errorCard).getByText("Aucune erreur détectée")).toBeVisible();
+    expect(screen.queryByRole("region", {
+      name: "État du parsing",
+    })).not.toBeInTheDocument();
   });
 
   it("affiche les classes détectées", async () => {
@@ -557,14 +564,27 @@ describe("AnalysisPage - analyse réussie", () => {
     ).toBeInTheDocument();
   });
 
-  it("affiche les deux tableaux d'analyse", async () => {
-    renderPage();
-
+  it("affiche les classes par défaut et permet d'ouvrir les dépendances", async () => {
+    const { user } = renderPage();
     await waitForSuccess();
 
-    expect(
-      screen.getAllByRole("table")
-    ).toHaveLength(2);
+    const toggle = screen.getByRole("button", { name: "Afficher les dépendances" });
+    const panel = document.getElementById(toggle.getAttribute("aria-controls"));
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(panel).not.toBeVisible();
+    expect(screen.getAllByRole("table")).toHaveLength(1);
+
+    await user.click(toggle);
+
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(panel).toBeVisible();
+    expect(screen.getAllByRole("table")).toHaveLength(2);
+
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(panel).not.toBeVisible();
+    expect(screen.getAllByRole("table")).toHaveLength(1);
+    expect(mockedGetAnalysis).toHaveBeenCalledTimes(1);
   });
 
   it("affiche toutes les classes de la fixture standard", async () => {
@@ -584,9 +604,10 @@ describe("AnalysisPage - analyse réussie", () => {
   });
 
   it("affiche toutes les dépendances de la fixture standard", async () => {
-    const { analysis } = renderPage();
+    const { analysis, user } = renderPage();
 
     await waitForSuccess();
+    await user.click(screen.getByRole("button", { name: "Afficher les dépendances" }));
 
     const [, dependenciesTable] =
       screen.getAllByRole("table");
@@ -733,7 +754,7 @@ describe("AnalysisPage - analyse partielle", () => {
   });
 
   it("conserve les résultats disponibles", async () => {
-    renderPage({
+    const { user } = renderPage({
       analysis: createPartialAnalysis(),
     });
 
@@ -741,9 +762,9 @@ describe("AnalysisPage - analyse partielle", () => {
       "Analyse terminée avec des erreurs de parsing"
     );
 
-    expect(
-      screen.getAllByRole("table")
-    ).toHaveLength(2);
+    expect(screen.getAllByRole("table")).toHaveLength(1);
+    await user.click(screen.getByRole("button", { name: "Afficher les dépendances" }));
+    expect(screen.getAllByRole("table")).toHaveLength(2);
   });
 
   it("avertit de l'impact sur la décomposition", async () => {
@@ -1650,6 +1671,7 @@ describe("AnalysisPage - recherche et filtrage", () => {
       "SERVICE"
     );
 
+    await user.click(screen.getByRole("button", { name: "Afficher les dépendances" }));
     const [, dependenciesTable] =
       screen.getAllByRole("table");
 
@@ -1748,11 +1770,12 @@ describe("AnalysisPage - jeu de données volumineux", () => {
   });
 
   it("pagine les deux tableaux", async () => {
-    renderPage({
+    const { user } = renderPage({
       analysis: createLargeAnalysis(),
     });
 
     await waitForSuccess();
+    await user.click(screen.getByRole("button", { name: "Afficher les dépendances" }));
 
     const [classesTable, dependenciesTable] =
       screen.getAllByRole("table");
@@ -1793,6 +1816,7 @@ describe("AnalysisPage - jeu de données volumineux", () => {
     });
 
     await waitForSuccess();
+    await user.click(screen.getByRole("button", { name: "Afficher les dépendances" }));
 
     await user.click(
       screen.getByRole("button", {
@@ -2230,5 +2254,55 @@ describe("AnalysisPage - accessibilité", () => {
         "true"
       );
     }
+  });
+});
+
+describe("AnalysisPage - présentation compacte", () => {
+  it("préserve le filtre et la pagination des dépendances après repli", async () => {
+    const { user } = renderPage({ analysis: createLargeAnalysis() });
+    await waitForSuccess();
+    const toggle = screen.getByRole("button", { name: "Afficher les dépendances" });
+    await user.click(toggle);
+    const search = screen.getByRole("searchbox", { name: "Rechercher une dépendance" });
+    await user.click(screen.getByRole("button", { name: "Page suivante des dépendances" }));
+    await user.click(toggle);
+    await user.click(toggle);
+    expect(screen.getByText("11–20 sur 98")).toBeVisible();
+
+    await user.type(search, "ClasseInexistanteXYZ");
+    await user.click(toggle);
+    await user.click(toggle);
+    expect(search).toHaveValue("ClasseInexistanteXYZ");
+    expect(screen.getByRole("heading", { name: "Aucune dépendance trouvée" })).toBeVisible();
+    expect(mockedGetAnalysis).toHaveBeenCalledTimes(1);
+  });
+
+  it("réinitialise le panneau à la relance de l'analyse", async () => {
+    const { user } = renderPage();
+    await waitForSuccess();
+    await user.click(screen.getByRole("button", { name: "Afficher les dépendances" }));
+    await user.click(getReloadButton());
+    await waitForSuccess();
+    expect(screen.getByRole("button", { name: "Afficher les dépendances" }))
+      .toHaveAttribute("aria-expanded", "false");
+    expect(mockedGetAnalysis).toHaveBeenCalledTimes(2);
+  });
+
+  it("n'affiche pas de répartition ou de tableau vide redondant", async () => {
+    renderPage({ analysis: createEmptyAnalysis() });
+    await screen.findByRole("heading", { name: "Aucune classe Java détectée" });
+    expect(screen.queryByRole("heading", { name: "Répartition des classes par type" }))
+      .not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Afficher les dépendances" }))
+      .not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Continuer vers la décomposition" }))
+      .toBeDisabled();
+  });
+
+  it("conserve la répartition des classes pour une analyse réussie", async () => {
+    renderPage();
+    await waitForSuccess();
+    expect(screen.getByRole("heading", { name: "Répartition des classes par type" }))
+      .toBeVisible();
   });
 });

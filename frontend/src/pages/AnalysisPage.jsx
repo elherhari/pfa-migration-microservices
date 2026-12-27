@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 
 import {
   Link,
@@ -14,6 +14,7 @@ import {
   AlertTriangle,
   CheckCircle,
   FileCode,
+  ChevronDown,
 } from "lucide-react";
 
 import useAnalysis from "../hooks/useAnalysis";
@@ -43,6 +44,8 @@ function AnalysisWorkspace({ projectId }) {
 
   const [selectedClassId, setSelectedClassId] =
     useState(null);
+  const [dependenciesExpanded, setDependenciesExpanded] = useState(false);
+  const dependencyPanelId = useId();
 
   const classes = data?.classes ?? [];
   const dependencies = data?.dependencies ?? [];
@@ -58,6 +61,7 @@ function AnalysisWorkspace({ projectId }) {
 
   function handleReload() {
     setSelectedClassId(null);
+    setDependenciesExpanded(false);
     reload();
   }
 
@@ -76,6 +80,10 @@ function AnalysisWorkspace({ projectId }) {
             et les dépendances de votre
             application monolithique Java.
           </p>
+          <div className="analysis-project-identifier">
+            <strong>Identifiant du projet :</strong>
+            <code>{projectId}</code>
+          </div>
         </div>
 
         <button
@@ -95,11 +103,6 @@ function AnalysisWorkspace({ projectId }) {
           Relancer l'analyse
         </button>
       </section>
-
-      <div className="analysis-project-identifier">
-        <strong>Identifiant du projet :</strong>
-        <code>{projectId}</code>
-      </div>
 
       {loading && (
         <section
@@ -214,12 +217,16 @@ function AnalysisWorkspace({ projectId }) {
 
           <AnalysisSummary analysis={data} />
 
-          <ParseErrors errors={parseErrors} />
+          {hasParseErrors && <ParseErrors errors={parseErrors} />}
 
-          <ClassTypeDistribution
-            countByType={data.countByType}
-            classCount={data.classCount}
-          />
+          {hasClasses && (
+            <div className="analysis-compact-distribution">
+              <ClassTypeDistribution
+                countByType={data.countByType}
+                classCount={data.classCount}
+              />
+            </div>
+          )}
 
           {hasClasses ? (
             <>
@@ -237,9 +244,26 @@ function AnalysisWorkspace({ projectId }) {
                 }
               />
 
-              <DependenciesTable
-                dependencies={dependencies}
-              />
+              <section className="analysis-dependency-explorer">
+                <button
+                  type="button"
+                  className="analysis-secondary-button analysis-dependency-toggle"
+                  aria-expanded={dependenciesExpanded}
+                  aria-controls={dependencyPanelId}
+                  onClick={() => setDependenciesExpanded((previous) => !previous)}
+                >
+                  <span>
+                    {dependenciesExpanded
+                      ? "Masquer les dépendances"
+                      : "Afficher les dépendances"}
+                  </span>
+                  <ChevronDown size={20} aria-hidden="true" />
+                </button>
+
+                <div id={dependencyPanelId} hidden={!dependenciesExpanded}>
+                  <DependenciesTable dependencies={dependencies} />
+                </div>
+              </section>
             </>
           ) : (
             <section className="analysis-panel analysis-state-panel">
@@ -270,20 +294,9 @@ function AnalysisWorkspace({ projectId }) {
 
           <section className="analysis-next-step">
             <div>
-              <span className="analysis-next-label">
-                PROCHAINE ÉTAPE
-              </span>
-
               <h2>
                 Décomposition en microservices
               </h2>
-
-              <p>
-                Exploitez les résultats de
-                l'analyse statique pour identifier
-                des groupes de classes candidats
-                à une architecture microservices.
-              </p>
 
               {hasParseErrors && (
                 <p className="analysis-next-warning">
