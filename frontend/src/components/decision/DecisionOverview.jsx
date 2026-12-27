@@ -1,9 +1,9 @@
 import { formatNumber as n, formatRatio as p } from "../../utils/metricsUtils";
 import { Panel } from "../metrics/MetricsBreakdown";
+import MetricsDisclosure from "../metrics/MetricsDisclosure";
 
 export default function DecisionOverview({ data, decision }) {
-  return <>
-    <section className="ms-metrics-panel ms-decision-hero" aria-label="Synthèse de la décision">
+  return <section className="ms-metrics-panel ms-decision-hero" aria-label="Synthèse de la décision">
       <div>
         <span className="ms-decision-status">{decision.assessable ? "Étude architecturale requise" : "Décomposition non évaluable"}</span>
         <h2>{decision.assessable ? "Valider avant d'extraire" : "Compléter l'analyse avant de décider"}</h2>
@@ -15,7 +15,12 @@ export default function DecisionOverview({ data, decision }) {
         <strong>{n(data.score.total)}</strong>
         <span>sur 100</span>
       </div>
-    </section>
+    </section>;
+}
+
+export function DecisionEvidence({ data, decision }) {
+  return <>
+    <MetricsDisclosure label="Indicateurs de l'évaluation">
     <div className="ms-decision-facts">
       {[
         ["Arêtes inter-clusters", data.coupling.crossEdges],
@@ -24,6 +29,8 @@ export default function DecisionOverview({ data, decision }) {
         ["Cohérence fonctionnelle", p(data.coherence.value)],
       ].map(([label, value]) => <div className="ms-metrics-panel" key={label}><span>{label}</span><strong>{value}</strong></div>)}
     </div>
+    </MetricsDisclosure>
+    <MetricsDisclosure label="Positionnement face aux références">
     <Panel title="Positionnement face aux références">
       <p>Écart en points par rapport au score structurel proposé, uniquement lorsque les pondérations sont comparables.</p>
       <div className="ms-decision-comparisons">
@@ -35,5 +42,6 @@ export default function DecisionOverview({ data, decision }) {
       {decision.comparisons.length === 0 && <p>Aucune partition de référence disponible.</p>}
       <p>Un écart positif indique un score plus élevé, pas une preuve de viabilité en production.</p>
     </Panel>
+    </MetricsDisclosure>
   </>;
 }

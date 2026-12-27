@@ -27,9 +27,14 @@ describe("DecisionPage", () => {
     expect(within(summary).getByText("43,78")).toBeInTheDocument();
     expect(screen.getByText("Découpler les groupes cycliques")).toBeInTheDocument();
     expect(screen.getByText("Examiner les classes ponts")).toBeInTheDocument();
-    expect(screen.getByText("+20,46 pts")).toBeInTheDocument();
-    expect(screen.getByText("Non comparable")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "C4 — Service" })).toBeInTheDocument();
+    expect(screen.getByText("+20,46 pts")).not.toBeVisible();
+    expect(screen.getByRole("button", { name: "Positionnement face aux références" })).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByText("Non comparable")).not.toBeVisible();
+    const pilot = screen.getByRole("region", { name: "Candidat pilote à étudier" });
+    expect(within(pilot).getByRole("heading", { name: "C4 — Service" })).toBeVisible();
+    expect(within(pilot).getAllByText(/67,5\s*%/).some((element) => !element.closest("[hidden]"))).toBe(true);
+    expect(within(pilot).getByText("Poids externe : 13")).toBeVisible();
+    expect(within(pilot).queryByRole("table")).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Retour à l'évaluation" })).toHaveAttribute("href", `/projects/${data.projectId}/metrics`);
     expect(screen.getByRole("link", { name: "Continuer vers le rapport" })).toHaveAttribute("href", `/projects/${data.projectId}/report`);
     expect(getMetrics).toHaveBeenCalledWith(data.projectId, 1, { signal: expect.any(AbortSignal) });
@@ -111,7 +116,9 @@ describe("DecisionPage", () => {
     show(data.projectId);
     expect(await screen.findByText("Décomposition non évaluable")).toBeInTheDocument();
     expect(screen.getByText(/Aucun candidat pilote proposé/)).toBeInTheDocument();
-    expect(screen.getByText("Aucune partition de référence disponible.")).toBeInTheDocument();
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "Positionnement face aux références" }));
+    expect(screen.getByText("Aucune partition de référence disponible.")).toBeVisible();
     expect(screen.getByText("Aucun avertissement émis par le moteur.")).toBeInTheDocument();
     expect(screen.getByText("Obtenir une décomposition évaluable")).toBeInTheDocument();
   });
@@ -128,6 +135,64 @@ describe("DecisionPage", () => {
     const region = await screen.findByRole("region", { name: "Recommandations structurelles" });
     await user.selectOptions(within(region).getByRole("combobox"), "plan");
     expect(within(region).getByText(/Aucune recommandation pour cette sélection/)).toBeInTheDocument();
-    expect(screen.getByText("-13,32 pts")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Positionnement face aux références" }));
+    expect(screen.getByText("-13,32 pts")).toBeVisible();
+  });
+
+  it("affiche la règle et la comparaison des candidats à la demande", async () => {
+    const user = userEvent.setup();
+    show(data.projectId);
+    const pilot = await screen.findByRole("region", { name: "Candidat pilote à étudier" });
+    const button = within(pilot).getByRole("button", { name: "Voir la règle et les candidats comparés" });
+    const content = document.getElementById(button.getAttribute("aria-controls"));
+    expect(content).not.toBeVisible();
+    await user.click(button);
+    expect(button).toHaveAttribute("aria-expanded", "true");
+    expect(within(pilot).getByRole("table")).toBeVisible();
+    expect(within(pilot).getAllByRole("row")).toHaveLength(5);
+    expect(within(content).getByText(/classement par cohésion décroissante/)).toBeVisible();
+    await user.click(button);
+    expect(content).not.toBeVisible();
+    expect(within(pilot).getByRole("heading", { name: "C4 — Service" })).toBeVisible();
+    expect(getMetrics).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["Indicateurs de l'évaluation", "Classes ponts candidates"],
+    ["Positionnement face aux références", "+20,46 pts"],
+    ["Classes ponts à examiner", "AdminController"],
+    ["Hypothèses de calcul des métriques", data.assumptions[0]],
+  ])("conserve les détails de %s accessibles au clavier", async (label, value) => {
+    const user = userEvent.setup();
+    show(data.projectId);
+    const button = await screen.findByRole("button", { name: label, exact: true });
+    const content = document.getElementById(button.getAttribute("aria-controls"));
+    expect(content).not.toBeVisible();
+    expect(button).toHaveAttribute("aria-expanded", "false");
+    button.focus();
+    await user.keyboard("{Enter}");
+    expect(button).toHaveAttribute("aria-expanded", "true");
+    expect(content).toBeVisible();
+    expect(within(content).getByText(value)).toBeVisible();
+    await user.keyboard("{Enter}");
+    expect(button).toHaveAttribute("aria-expanded", "false");
+    expect(content).not.toBeVisible();
+    expect(getMetrics).toHaveBeenCalledTimes(1);
+  });
+
+  it("préserve les avertissements visibles et le plan de validation après ouverture des détails", async () => {
+    const user = userEvent.setup();
+    show(data.projectId);
+    const warnings = await screen.findByRole("region", { name: "Limites et avertissements" });
+    expect(within(warnings).getByText(data.warnings[0])).toBeVisible();
+    const checklist = screen.getByRole("region", { name: "Plan de validation avant migration" });
+    const checkbox = within(checklist).getAllByRole("checkbox")[0];
+    await user.click(checkbox);
+    const button = screen.getByRole("button", { name: "Classes ponts à examiner" });
+    await user.click(button);
+    await user.click(button);
+    expect(checkbox).toBeChecked();
+    expect(within(checklist).getByText("1 / 5 étapes cochées")).toBeVisible();
+    expect(within(warnings).getByText(data.warnings[0])).toBeVisible();
   });
 });
