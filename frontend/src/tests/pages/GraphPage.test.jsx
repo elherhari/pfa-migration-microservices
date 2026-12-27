@@ -10,6 +10,7 @@ import {
   render,
   screen,
   fireEvent,
+  within,
 } from "@testing-library/react";
 
 import {
@@ -18,6 +19,7 @@ import {
   Route,
 } from "react-router-dom";
 
+import userEvent from "@testing-library/user-event";
 import GraphPage from "../../pages/GraphPage";
 
 import { useGraph } from "../../hooks/useGraph";
@@ -93,6 +95,12 @@ function renderPage(projectId) {
       </Routes>
     </MemoryRouter>
   );
+}
+
+function openAdvancedFilters() {
+  const button = screen.getByRole("button", { name: /Filtres et inspection avancés/ });
+  if (button.getAttribute("aria-expanded") === "false") fireEvent.click(button);
+  return button;
 }
 
 describe("GraphPage", () => {
@@ -259,6 +267,7 @@ describe("GraphPage", () => {
 
   it("filtre les classes par catégorie", () => {
     renderPage(projectId);
+    openAdvancedFilters();
 
     fireEvent.change(
       screen.getByLabelText("Catégorie"),
@@ -308,6 +317,7 @@ describe("GraphPage", () => {
 
   it("inspecte une classe", () => {
     renderPage(projectId);
+    openAdvancedFilters();
 
     const node = data.elements.find(
       e => e.classes.includes("java-class")
@@ -327,6 +337,7 @@ describe("GraphPage", () => {
 
   it("inspecte une dépendance", () => {
     renderPage(projectId);
+    openAdvancedFilters();
 
     const edge = data.elements.find(
       e => e.group === "edges"
@@ -365,6 +376,7 @@ describe("GraphPage", () => {
 
   it("ferme les détails", () => {
     renderPage(projectId);
+    openAdvancedFilters();
 
     const node = data.elements.find(
       e => e.classes.includes("java-class")
@@ -384,6 +396,95 @@ describe("GraphPage", () => {
     expect(
       screen.queryByText("Nom qualifié")
     ).not.toBeInTheDocument();
+  });
+
+  it("conserve toutes les statistiques, mais replie les complémentaires", async () => {
+    const user = userEvent.setup();
+    renderPage(projectId);
+    const main = screen.getByLabelText("Statistiques du graphe");
+    expect(main).toBeVisible();
+    expect(within(main).getByText("Classes").parentElement).toHaveTextContent(String(data.summary.nodeCount));
+    expect(within(main).getByText("Dépendances").parentElement).toHaveTextContent(String(data.summary.edgeCount));
+    expect(within(main).getByText("Clusters").parentElement).toHaveTextContent(String(data.summary.clusterCount));
+    const extra = screen.getByLabelText("Statistiques complémentaires du graphe");
+    const button = screen.getByRole("button", { name: "Statistiques complémentaires" });
+    expect(extra).not.toBeVisible();
+    button.focus();
+    await user.keyboard("{Enter}");
+    expect(button).toHaveAttribute("aria-expanded", "true");
+    expect(extra).toBeVisible();
+    expect(within(extra).getByText("Groupes cycliques").parentElement).toHaveTextContent(String(data.summary.cyclicGroupCount));
+    expect(within(extra).getByText("Classes isolées").parentElement).toHaveTextContent(String(data.summary.isolatedCount));
+    expect(within(extra).getByText("Composantes").parentElement).toHaveTextContent(String(data.summary.connectedComponentCount));
+    await user.keyboard("{Enter}");
+    expect(extra).not.toBeVisible();
+  });
+
+  it("replie les contrôles avancés par défaut, sans masquer les principaux", async () => {
+    const user = userEvent.setup();
+    renderPage(projectId);
+    const button = screen.getByRole("button", { name: /Filtres et inspection avancés/ });
+    expect(screen.getByLabelText("Catégorie")).not.toBeVisible();
+    expect(screen.getByLabelText("Classe à inspecter")).not.toBeVisible();
+    expect(screen.getByLabelText("Dépendance à inspecter")).not.toBeVisible();
+    expect(screen.getByRole("searchbox", { name: "Rechercher une classe" })).toBeVisible();
+    expect(screen.getByRole("combobox", { name: "Cluster d'appartenance" })).toBeVisible();
+    expect(screen.getByRole("combobox", { name: "Dépendances" })).toBeVisible();
+    button.focus();
+    await user.keyboard("{Enter}");
+    expect(button).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("combobox", { name: "Catégorie" })).toBeVisible();
+    expect(screen.getByRole("combobox", { name: "Classe à inspecter" })).toBeVisible();
+    expect(screen.getByRole("combobox", { name: "Dépendance à inspecter" })).toBeVisible();
+  });
+
+  it("maintient le filtre de catégorie quand les contrôles sont repliés", async () => {
+    const user = userEvent.setup();
+    renderPage(projectId);
+    const button = openAdvancedFilters();
+    const category = screen.getByRole("combobox", { name: "Catégorie" });
+    await user.selectOptions(category, "CLUSTER_CORE");
+    const expected = data.clustering.placements.filter(p => p.category === "CLUSTER_CORE").length;
+    await user.click(button);
+    expect(button).toHaveTextContent("Filtre actif");
+    expect(category).not.toBeVisible();
+    expect(screen.getByRole("status")).toHaveTextContent(`${expected} classes sur ${data.graph.nodeCount}`);
+    await user.click(screen.getByRole("button", { name: "Réinitialiser les filtres" }));
+    expect(button).not.toHaveTextContent("Filtre actif");
+    expect(screen.getByRole("status")).toHaveTextContent(`${data.graph.nodeCount} classes sur ${data.graph.nodeCount}`);
+    await user.click(button);
+    expect(category).toHaveValue("");
+  });
+
+  it("agrandit la zone sans sélection et conserve le graphe pendant l'inspection", async () => {
+    const user = userEvent.setup();
+    renderPage(projectId);
+    const graph = screen.getByRole("img");
+    const content = graph.closest(".ms-graph-content");
+    expect(content).not.toHaveClass("ms-graph-content--selected");
+    expect(screen.queryByRole("heading", { name: "Détails de la sélection" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Choisir un cluster" }));
+    expect(content).toHaveClass("ms-graph-content--selected");
+    expect(screen.getByRole("heading", { name: "Détails de la sélection" })).toBeVisible();
+    expect(screen.getByRole("img")).toBe(graph);
+    await user.click(screen.getByRole("button", { name: "Fermer les détails" }));
+    expect(content).not.toHaveClass("ms-graph-content--selected");
+    expect(screen.queryByRole("heading", { name: "Détails de la sélection" })).not.toBeInTheDocument();
+    expect(screen.getByRole("img")).toBe(graph);
+    expect(screen.getByRole("searchbox", { name: "Rechercher une classe" })).toHaveFocus();
+  });
+
+  it("ferme la sélection si un filtre la rend invisible", async () => {
+    const user = userEvent.setup();
+    renderPage(projectId);
+    const button = openAdvancedFilters();
+    const node = data.elements.find(e => e.classes.includes("java-class"));
+    await user.selectOptions(screen.getByRole("combobox", { name: "Classe à inspecter" }), node.data.id);
+    await user.click(button);
+    expect(screen.getByRole("heading", { name: "Détails de la sélection" })).toBeVisible();
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "zzzz-inexistant" } });
+    expect(screen.queryByRole("heading", { name: "Détails de la sélection" })).not.toBeInTheDocument();
+    expect(screen.getByText("Aucune classe ne correspond aux filtres.")).toBeVisible();
   });
 
   it("propose la navigation vers la décomposition", () => {

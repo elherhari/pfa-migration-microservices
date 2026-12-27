@@ -401,3 +401,181 @@
     flex-direction: column;
   }
 }
+/* Présentation compacte : la surface du graphe est prioritaire. */
+.ms-graph-page--compact {
+  gap: 14px;
+}
+
+.ms-graph-page--compact .ms-graph-page-header {
+  align-items: center;
+  gap: 12px;
+}
+
+.ms-graph-page--compact .ms-graph-page-header h1 {
+  margin: 4px 0 6px;
+  font-size: clamp(25px, 2.6vw, 32px);
+}
+
+.ms-graph-page--compact .ms-graph-page-header p {
+  margin: 4px 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.ms-graph-page--compact .ms-graph-statistics {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ms-graph-page--compact .ms-graph-stat {
+  padding: 12px 16px;
+  gap: 4px;
+  border-radius: 10px;
+}
+
+.ms-graph-page--compact .ms-graph-stat strong {
+  font-size: 26px;
+}
+
+.ms-graph-page--compact .ms-graph-toolbar {
+  grid-template-columns: minmax(0, 1.35fr) repeat(2, minmax(0, 1fr)) auto;
+  gap: 10px;
+  padding: 12px 16px;
+}
+
+.ms-graph-page--compact .ms-graph-filter {
+  gap: 5px;
+}
+
+.ms-graph-page--compact .ms-graph-filter input,
+.ms-graph-page--compact .ms-graph-filter select {
+  height: 40px;
+}
+
+.ms-graph-page--compact .ms-graph-controls {
+  padding: 10px 16px;
+  gap: 8px;
+}
+
+.ms-graph-page--compact .ms-graph-legend,
+.ms-graph-page--compact .ms-graph-edge-legend {
+  gap: 8px 14px;
+  padding: 6px 16px;
+}
+
+.ms-graph-page--compact .ms-graph-disclosure {
+  min-width: 0;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.ms-graph-page--compact .ms-graph-workspace > .ms-graph-disclosure {
+  margin: 10px 16px 0;
+}
+
+.ms-graph-page--compact .ms-graph-disclosure-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  border-radius: inherit;
+  padding: 9px 13px;
+  text-align: left;
+}
+
+.ms-graph-page--compact .ms-graph-disclosure-toggle svg {
+  flex-shrink: 0;
+}
+
+.ms-graph-page--compact .ms-graph-disclosure-toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.ms-graph-page--compact .ms-graph-active-filter {
+  color: #1d4ed8;
+  font-size: 12px;
+}
+
+.ms-graph-page--compact .ms-graph-disclosure-content {
+  min-width: 0;
+  border-top: 1px solid #e2e8f0;
+  padding: 10px;
+}
+
+.ms-graph-page--compact .ms-graph-disclosure-content[hidden] {
+  display: none !important;
+}
+
+.ms-graph-page--compact .ms-graph-inspection {
+  grid-template-columns: minmax(0, .8fr) repeat(2, minmax(0, 1.2fr));
+  padding: 0;
+  border-top: 0;
+  gap: 10px;
+}
+
+.ms-graph-page--compact .ms-graph-help {
+  border-top: 0;
+  padding: 10px 16px;
+  font-size: 12px;
+}
+
+.ms-graph-page--compact .ms-graph-content {
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+}
+
+.ms-graph-page--compact .ms-graph-content--selected {
+  grid-template-columns: minmax(0, 1fr) minmax(250px, 300px);
+}
+
+.ms-graph-page--compact .ms-graph-visualization {
+  min-height: clamp(620px, 68vh, 780px);
+}
+
+.ms-graph-page--compact .ms-graph-details {
+  padding: 16px;
+}
+
+@media (max-width: 1350px) {
+  .ms-graph-page--compact .ms-graph-toolbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .ms-graph-page--compact .ms-graph-content--selected {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ms-graph-page--compact .ms-graph-visualization {
+    min-height: 520px;
+  }
+}
+
+@media (max-width: 600px) {
+  .ms-graph-page--compact .ms-graph-toolbar,
+  .ms-graph-page--compact .ms-graph-inspection {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ms-graph-page--compact .ms-graph-stat {
+    padding: 10px;
+  }
+
+  .ms-graph-page--compact .ms-graph-stat span {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+
+  .ms-graph-page--compact .ms-graph-stat strong {
+    font-size: 22px;
+  }
+
+  .ms-graph-page--compact .ms-graph-visualization {
+    min-height: 450px;
+  }
+}
