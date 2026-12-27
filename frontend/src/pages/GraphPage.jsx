@@ -1,4 +1,5 @@
 import {
+  useId,
   useMemo,
   useRef,
   useState,
@@ -9,6 +10,7 @@ import {
   useParams,
 } from "react-router-dom";
 
+import { ChevronDown } from "lucide-react";
 import { useGraph } from "../hooks/useGraph";
 
 import { isValidProjectId } from "../utils/projectRoutes";
@@ -28,8 +30,32 @@ import GraphSelectionDetails from "../components/graph/GraphSelectionDetails";
 
 import "../styles/graph.css";
 
+function GraphDisclosure({ label, children, active = false }) {
+  const [expanded, setExpanded] = useState(false);
+  const contentId = useId();
+
+  return (
+    <div className="ms-graph-disclosure">
+      <button
+        type="button"
+        className="ms-graph-disclosure-toggle"
+        aria-expanded={expanded}
+        aria-controls={contentId}
+        onClick={() => setExpanded((previous) => !previous)}
+      >
+        <span>{label}{active && <span className="ms-graph-active-filter"> · Filtre actif</span>}</span>
+        <ChevronDown size={18} aria-hidden="true" />
+      </button>
+      <div id={contentId} className="ms-graph-disclosure-content" hidden={!expanded}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
 function GraphExplorer({ data }) {
   const canvasRef = useRef(null);
+  const searchRef = useRef(null);
 
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
@@ -84,6 +110,8 @@ function GraphExplorer({ data }) {
     ["Classes", summary.nodeCount],
     ["Dépendances", summary.edgeCount],
     ["Clusters", summary.clusterCount],
+  ];
+  const additionalStatistics = [
     ["Groupes cycliques", summary.cyclicGroupCount],
     ["Classes isolées", summary.isolatedCount],
     ["Composantes", summary.connectedComponentCount],
@@ -102,6 +130,17 @@ function GraphExplorer({ data }) {
           </div>
         ))}
       </div>
+
+      <GraphDisclosure label="Statistiques complémentaires">
+        <div className="ms-graph-statistics" aria-label="Statistiques complémentaires du graphe">
+          {additionalStatistics.map(([label, value]) => (
+            <div className="ms-graph-stat" key={label}>
+              <span>{label}</span>
+              <strong>{value}</strong>
+            </div>
+          ))}
+        </div>
+      </GraphDisclosure>
 
       {summary.nodeCount === 0 ? (
         <section className="ms-graph-state">
@@ -122,6 +161,7 @@ function GraphExplorer({ data }) {
 
               <input
                 id="graph-search"
+                ref={searchRef}
                 type="search"
                 placeholder="Nom, package, type..."
                 value={query}
@@ -130,32 +170,6 @@ function GraphExplorer({ data }) {
                   setSelectedId(null);
                 }}
               />
-            </div>
-
-            <div className="ms-graph-filter">
-              <label htmlFor="graph-category">
-                Catégorie
-              </label>
-
-              <select
-                id="graph-category"
-                value={category}
-                onChange={(event) => {
-                  setCategory(event.target.value);
-                  setSelectedId(null);
-                }}
-              >
-                <option value="">Toutes</option>
-
-                {GRAPH_CATEGORIES.map((item) => (
-                  <option
-                    key={item.value}
-                    value={item.value}
-                  >
-                    {item.label}
-                  </option>
-                ))}
-              </select>
             </div>
 
             <div className="ms-graph-filter">
@@ -308,63 +322,96 @@ function GraphExplorer({ data }) {
             </span>
           </div>
 
-          <div className="ms-graph-inspection">
-            <div className="ms-graph-filter">
-              <label htmlFor="graph-class-selection">
-                Classe à inspecter
-              </label>
+          <GraphDisclosure label="Filtres et inspection avancés" active={Boolean(category)}>
+            <div className="ms-graph-inspection">
+              <div className="ms-graph-filter">
+                <label htmlFor="graph-category">
+                  Catégorie
+                </label>
 
-              <select
-                id="graph-class-selection"
-                value={
-                  selectedElement?.classes.includes("java-class")
-                    ? selectedId
-                    : ""
-                }
-                onChange={(event) =>
-                  setSelectedId(event.target.value || null)
-                }
-              >
-                <option value="">Sélectionner une classe</option>
+                <select
+                  id="graph-category"
+                  value={category}
+                  onChange={(event) => {
+                    setCategory(event.target.value);
+                    setSelectedId(null);
+                  }}
+                >
+                  <option value="">Toutes</option>
 
-                {visibleClasses.map(({ data: node }) => (
-                  <option key={node.id} value={node.id}>
-                    {node.classId}
+                  {GRAPH_CATEGORIES.map((item) => (
+                    <option
+                      key={item.value}
+                      value={item.value}
+                    >
+                      {item.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="ms-graph-filter">
+                <label htmlFor="graph-class-selection">
+                  Classe à inspecter
+                </label>
+
+                <select
+                  id="graph-class-selection"
+                  value={
+                    selectedElement?.classes.includes("java-class")
+                      ? selectedId
+                      : ""
+                  }
+                  onChange={(event) =>
+                    setSelectedId(event.target.value || null)
+                  }
+                >
+                  <option value="">Sélectionner une classe</option>
+
+                  {visibleClasses.map(({ data: node }) => (
+                    <option key={node.id} value={node.id}>
+                      {node.classId}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="ms-graph-filter">
+                <label htmlFor="graph-edge-selection">
+                  Dépendance à inspecter
+                </label>
+
+                <select
+                  id="graph-edge-selection"
+                  value={
+                    selectedElement?.group === "edges"
+                      ? selectedId
+                      : ""
+                  }
+                  onChange={(event) =>
+                    setSelectedId(event.target.value || null)
+                  }
+                >
+                  <option value="">
+                    Sélectionner une dépendance
                   </option>
-                ))}
-              </select>
+
+                  {visibleEdges.map(({ data: edge }) => (
+                    <option key={edge.id} value={edge.id}>
+                      {edge.sourceLabel} → {edge.targetLabel}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
+          </GraphDisclosure>
 
-            <div className="ms-graph-filter">
-              <label htmlFor="graph-edge-selection">
-                Dépendance à inspecter
-              </label>
-
-              <select
-                id="graph-edge-selection"
-                value={
-                  selectedElement?.group === "edges"
-                    ? selectedId
-                    : ""
-                }
-                onChange={(event) =>
-                  setSelectedId(event.target.value || null)
-                }
-              >
-                <option value="">
-                  Sélectionner une dépendance
-                </option>
-
-                {visibleEdges.map(({ data: edge }) => (
-                  <option key={edge.id} value={edge.id}>
-                    {edge.sourceLabel} → {edge.targetLabel}
-                  </option>
-                ))}
-              </select>
-            </div>
+          <div className="ms-graph-help">
+            Molette : zoom · Glisser : déplacement ·
+            Cliquer : consulter les détails
           </div>
 
-          <div className="ms-graph-content">
+          <div className={`ms-graph-content${selectedElement ? " ms-graph-content--selected" : ""}`}>
             <div className="ms-graph-visualization">
               <GraphCanvas
                 ref={canvasRef}
@@ -381,15 +428,15 @@ function GraphExplorer({ data }) {
               )}
             </div>
 
-            <GraphSelectionDetails
-              element={selectedElement}
-              onClose={() => setSelectedId(null)}
-            />
-          </div>
-
-          <div className="ms-graph-help">
-            Molette : zoom · Glisser : déplacement ·
-            Cliquer : consulter les détails
+            {selectedElement && (
+              <GraphSelectionDetails
+                element={selectedElement}
+                onClose={() => {
+                  setSelectedId(null);
+                  searchRef.current?.focus();
+                }}
+              />
+            )}
           </div>
         </section>
       )}
@@ -410,7 +457,7 @@ export default function GraphPage() {
   const validProject = isValidProjectId(projectId);
 
   return (
-    <div className="ms-graph-page">
+    <div className="ms-graph-page ms-graph-page--compact">
       <div className="ms-graph-page-header">
         <div>
           <span className="ms-graph-eyebrow">
