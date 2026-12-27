@@ -3,6 +3,7 @@ import { describe, it, expect } from "vitest";
 
 import {
   render,
+  fireEvent,
   screen,
   within,
 } from "@testing-library/react";
@@ -81,8 +82,13 @@ describe("ClusteringWeightsPanel — structure", () => {
     ).toHaveLength(3);
   });
 
-  it("affiche la notice d'interprétation", () => {
+  it("conserve la notice d'interprétation dans les détails", () => {
     renderPanel();
+    const toggle = screen.getByRole("button", { name: "Comprendre les poids" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("heading", { name: "Interprétation des poids" })).not.toBeInTheDocument();
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
 
     expect(
       screen.getByRole("heading", {
@@ -195,24 +201,24 @@ describe("ClusteringWeightsPanel — distribution", () => {
     });
   });
 
-  it("affiche les trois éléments de légende", () => {
+  it("ne duplique pas les cartes dans une seconde légende", () => {
     const { container } = renderPanel();
 
     expect(
       container.querySelectorAll(
         ".clustering-weights-legend-item"
       )
-    ).toHaveLength(3);
+    ).toHaveLength(0);
   });
 
-  it("affiche trois barres individuelles", () => {
+  it("ne duplique pas la barre empilée avec des barres individuelles", () => {
     const { container } = renderPanel();
 
     expect(
       container.querySelectorAll(
         ".clustering-weight-progress-fill"
       )
-    ).toHaveLength(3);
+    ).toHaveLength(0);
   });
 
   it("affiche la distribution de Gestion RDV simulée", () => {

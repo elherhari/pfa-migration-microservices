@@ -1,5 +1,6 @@
 
 import "../../styles/clustering.css";
+import ClusteringDisclosure from "./ClusteringDisclosure";
 
 import {
   Weight,
@@ -112,32 +113,6 @@ export default function ClusteringWeightsPanel({
               ))}
           </div>
 
-          <div
-            className="clustering-weights-legend"
-            aria-hidden="true"
-          >
-            {distribution.map((item) => (
-              <div
-                key={item.key}
-                className="clustering-weights-legend-item"
-              >
-                <span
-                  className="clustering-weights-dot"
-                  style={{
-                    backgroundColor: item.color,
-                  }}
-                />
-
-                <span>{item.label}</span>
-
-                <strong>
-                  {formatPercentage(
-                    item.percentage
-                  )} %
-                </strong>
-              </div>
-            ))}
-          </div>
         </div>
       ) : (
         <div
@@ -201,19 +176,6 @@ export default function ClusteringWeightsPanel({
                 </span>
               </div>
 
-              <div
-                className="clustering-weight-progress"
-                aria-hidden="true"
-              >
-                <div
-                  className="clustering-weight-progress-fill"
-                  style={{
-                    width: `${item.percentage}%`,
-                    backgroundColor: item.color,
-                  }}
-                />
-              </div>
-
               <p className="clustering-weight-description">
                 {details.description}
               </p>
@@ -222,41 +184,43 @@ export default function ClusteringWeightsPanel({
         })}
       </div>
 
-      <div className="clustering-weights-information">
-        <Info
-          size={20}
-          aria-hidden="true"
-        />
+      <ClusteringDisclosure label="Comprendre les poids">
+        <div className="clustering-weights-information">
+          <Info
+            size={20}
+            aria-hidden="true"
+          />
 
-        <div>
-          <h3>Interprétation des poids</h3>
+          <div>
+            <h3>Interprétation des poids</h3>
 
-          <p>
-            Les poids sont calculés selon la nature
-            des dépendances statiques détectées
-            entre les classes.
-          </p>
+            <p>
+              Les poids sont calculés selon la nature
+              des dépendances statiques détectées
+              entre les classes.
+            </p>
 
-          <p>
-            Une proportion intra-clusters élevée
-            indique une concentration plus importante
-            des dépendances pondérées à l'intérieur
-            des clusters.
-          </p>
+            <p>
+              Une proportion intra-clusters élevée
+              indique une concentration plus importante
+              des dépendances pondérées à l'intérieur
+              des clusters.
+            </p>
 
-          <p>
-            Ces proportions ne constituent pas
-            directement les scores de cohésion,
-            de couplage ou de qualité globale
-            de la décomposition.
-          </p>
+            <p>
+              Ces proportions ne constituent pas
+              directement les scores de cohésion,
+              de couplage ou de qualité globale
+              de la décomposition.
+            </p>
 
-          <p>
-            Les pourcentages affichés sont arrondis
-            à une décimale.
-          </p>
+            <p>
+              Les pourcentages affichés sont arrondis
+              à une décimale.
+            </p>
+          </div>
         </div>
-      </div>
+      </ClusteringDisclosure>
     </section>
   );
 }

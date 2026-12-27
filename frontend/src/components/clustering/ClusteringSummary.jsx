@@ -1,9 +1,7 @@
 import "../../styles/clustering.css";
 import {
   Boxes,
-  Files,
   Code,
-  Layers,
   CheckCircle,
   Repeat,
 } from "lucide-react";
@@ -35,14 +33,6 @@ export default function ClusteringSummary({
       color: "primary",
     },
     {
-      id: "classes",
-      label: "Classes analysées",
-      value: summary.nodeCount,
-      description: "Classes du graphe de dépendances",
-      icon: Files,
-      color: "purple",
-    },
-    {
       id: "core",
       label: "Classes métier",
       value: summary.coreCount,
@@ -51,17 +41,9 @@ export default function ClusteringSummary({
       color: "primary",
     },
     {
-      id: "satellites",
-      label: "Classes satellites",
-      value: summary.satelliteCount,
-      description: "Classes auxiliaires rattachées",
-      icon: Layers,
-      color: "teal",
-    },
-    {
       id: "assigned",
       label: "Classes affectées",
-      value: summary.assignedCount,
+      value: `${formatNumber(summary.assignedCount)} / ${formatNumber(summary.nodeCount)}`,
       description: "Classes métier et satellites",
       icon: CheckCircle,
       color: "success",
@@ -110,7 +92,9 @@ export default function ClusteringSummary({
                 </h3>
 
                 <p className="clustering-summary-value">
-                  {formatNumber(indicator.value)}
+                  {typeof indicator.value === "number"
+                    ? formatNumber(indicator.value)
+                    : indicator.value}
                 </p>
 
                 <p className="clustering-summary-description">

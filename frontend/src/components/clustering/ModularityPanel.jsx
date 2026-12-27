@@ -1,4 +1,5 @@
 import "../../styles/clustering.css";
+import ClusteringDisclosure from "./ClusteringDisclosure";
 import {
   ChartNoAxesCombined,
   TrendingUp,
@@ -103,23 +104,6 @@ export default function ModularityPanel({
 
       <div className="modularity-values">
         <article
-          className="modularity-value-card"
-          aria-label="Modularité Louvain"
-        >
-          <h3>Modularité Louvain</h3>
-
-          <p className="modularity-value">
-            {formatModularity(
-              summary.modularityLouvain
-            )}
-          </p>
-
-          <span className="modularity-value-description">
-            Avant raffinement
-          </span>
-        </article>
-
-        <article
           className={
             "modularity-value-card " +
             "modularity-value-card--final"
@@ -138,53 +122,6 @@ export default function ModularityPanel({
             Après raffinement
           </span>
         </article>
-      </div>
-
-      <div
-        className={
-          `modularity-variation ` +
-          `modularity-variation--${variation.type}`
-        }
-        aria-label="Variation de modularité"
-      >
-        <div className="modularity-variation-heading">
-          <VariationIcon
-            size={20}
-            aria-hidden="true"
-          />
-
-          <span>Variation de modularité</span>
-
-          <strong>{variation.value}</strong>
-        </div>
-
-        <p>{variation.message}</p>
-      </div>
-
-      <div className="modularity-parameters">
-        <div className="modularity-parameter">
-          <SlidersHorizontal
-            size={18}
-            aria-hidden="true"
-          />
-
-          <span>Résolution utilisée</span>
-
-          <strong>{formattedResolution}</strong>
-        </div>
-
-        <div className="modularity-parameter">
-          <GitMerge
-            size={18}
-            aria-hidden="true"
-          />
-
-          <span>Décisions de raffinement</span>
-
-          <strong>
-            {formatNumber(summary.refinementCount)}
-          </strong>
-        </div>
       </div>
 
       {!hasCoreClasses && (
@@ -212,37 +149,101 @@ export default function ModularityPanel({
         </div>
       )}
 
-      <div className="modularity-information">
-        <Info
-          size={20}
-          aria-hidden="true"
-        />
+      <ClusteringDisclosure label="Détails de modularité et raffinement">
+        <article
+          className="modularity-value-card"
+          aria-label="Modularité Louvain"
+        >
+          <h3>Modularité Louvain</h3>
 
-        <div>
-          <h3>
-            Comment interpréter la modularité ?
-          </h3>
-
-          <p>
-            Une modularité plus élevée indique
-            généralement une structure communautaire
-            plus marquée dans le graphe.
+          <p className="modularity-value">
+            {formatModularity(
+              summary.modularityLouvain
+            )}
           </p>
 
-          <p>
-            Une diminution après raffinement ne
-            constitue pas nécessairement un échec,
-            car le raffinement tient également
-            compte de contraintes structurelles.
-          </p>
+          <span className="modularity-value-description">
+            Avant raffinement
+          </span>
+        </article>
+        <div
+          className={
+            `modularity-variation ` +
+            `modularity-variation--${variation.type}`
+          }
+          aria-label="Variation de modularité"
+        >
+          <div className="modularity-variation-heading">
+            <VariationIcon
+              size={20}
+              aria-hidden="true"
+            />
 
-          <p>
-            La modularité ne représente ni un
-            pourcentage de réussite ni une garantie
-            de qualité de la migration.
-          </p>
+            <span>Variation de modularité</span>
+
+            <strong>{variation.value}</strong>
+          </div>
+
+          <p>{variation.message}</p>
         </div>
-      </div>
+
+        <div className="modularity-parameters">
+          <div className="modularity-parameter">
+            <SlidersHorizontal
+              size={18}
+              aria-hidden="true"
+            />
+
+            <span>Résolution utilisée</span>
+
+            <strong>{formattedResolution}</strong>
+          </div>
+
+          <div className="modularity-parameter">
+            <GitMerge
+              size={18}
+              aria-hidden="true"
+            />
+
+            <span>Décisions de raffinement</span>
+
+            <strong>
+              {formatNumber(summary.refinementCount)}
+            </strong>
+          </div>
+        </div>
+        <div className="modularity-information">
+          <Info
+            size={20}
+            aria-hidden="true"
+          />
+
+          <div>
+            <h3>
+              Comment interpréter la modularité ?
+            </h3>
+
+            <p>
+              Une modularité plus élevée indique
+              généralement une structure communautaire
+              plus marquée dans le graphe.
+            </p>
+
+            <p>
+              Une diminution après raffinement ne
+              constitue pas nécessairement un échec,
+              car le raffinement tient également
+              compte de contraintes structurelles.
+            </p>
+
+            <p>
+              La modularité ne représente ni un
+              pourcentage de réussite ni une garantie
+              de qualité de la migration.
+            </p>
+          </div>
+        </div>
+      </ClusteringDisclosure>
     </section>
   );
 }

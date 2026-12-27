@@ -177,22 +177,45 @@ describe("ClusteringPage — structure", () => {
 
   it.each([
     "Modularité de la décomposition",
-    "Répartition des classes",
     "Microservices candidats",
-    "Classes non affectées exclusivement",
-    "Dépendances inter-clusters",
     "Répartition des poids",
-    "Avertissements de la décomposition",
-    "Décisions de raffinement",
-  ])("affiche la section %s", (title) => {
+  ])("affiche la section essentielle %s", (title) => {
     renderPage();
+    expect(screen.getByRole("heading", { name: title, exact: true, level: 2 })).toBeVisible();
+  });
 
-    expect(
-      screen.getAllByRole("heading", {
-        name: title,
-        exact: true,
-      }).length
-    ).toBeGreaterThan(0);
+  it.each([
+    [/^Répartition détaillée des classes$/, "Répartition des classes"],
+    [/^Classes non affectées exclusivement/, "Classes non affectées exclusivement"],
+    [/^Dépendances inter-clusters/, "Dépendances inter-clusters"],
+  ])("replie et rouvre la section détaillée %s", async (label, title) => {
+    const user = userEvent.setup();
+    renderPage();
+    const toggle = screen.getByRole("button", { name: label });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("heading", { name: title, exact: true, level: 2 })).not.toBeInTheDocument();
+
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("heading", { name: title, exact: true, level: 2 })).toBeVisible();
+
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("heading", { name: title, exact: true, level: 2 })).not.toBeInTheDocument();
+  });
+
+  it("omet les panneaux vides d'avertissements et de décisions", () => {
+    mockSuccess(createClusteringResult({ warnings: [], refinementDecisions: [] }));
+    renderPage();
+    expect(screen.queryByRole("region", { name: "Avertissements de la décomposition" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Décisions de raffinement" })).not.toBeInTheDocument();
+  });
+
+  it("ne masque pas les avertissements et les décisions réels", () => {
+    mockSuccess(createRefinedClustering());
+    renderPage();
+    expect(screen.getByRole("region", { name: "Avertissements de la décomposition" })).toBeVisible();
+    expect(screen.getByRole("region", { name: "Décisions de raffinement" })).toBeVisible();
   });
 
   it("affiche le bouton Actualiser", () => {
@@ -211,10 +234,10 @@ describe("ClusteringPage — sélection", () => {
     renderPage();
 
     expect(
-      screen.getByRole("heading", {
-        name: "Aucun cluster sélectionné",
+      screen.queryByRole("region", {
+        name: "Détails du cluster",
       })
-    ).toBeInTheDocument();
+    ).not.toBeInTheDocument();
   });
 
   it("ouvre les détails du premier cluster", async () => {
@@ -301,10 +324,10 @@ describe("ClusteringPage — sélection", () => {
     );
 
     expect(
-      screen.getByRole("heading", {
-        name: "Aucun cluster sélectionné",
+      screen.queryByRole("region", {
+        name: "Détails du cluster",
       })
-    ).toBeInTheDocument();
+    ).not.toBeInTheDocument();
   });
 
   it("actualise la décomposition", async () => {
@@ -339,10 +362,10 @@ describe("ClusteringPage — sélection", () => {
     );
 
     expect(
-      screen.getByRole("heading", {
-        name: "Aucun cluster sélectionné",
+      screen.queryByRole("region", {
+        name: "Détails du cluster",
       })
-    ).toBeInTheDocument();
+    ).not.toBeInTheDocument();
 
     expect(reload).toHaveBeenCalledTimes(1);
   });
