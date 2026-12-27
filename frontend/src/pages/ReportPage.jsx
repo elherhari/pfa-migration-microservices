@@ -16,8 +16,8 @@ export default function ReportPage() {
   const canPrint = Boolean(data && data.report.issues.length === 0);
   return <div className="ms-metrics-page ms-report-page">
     <div className="ms-metrics-header">
-      <div><p className="ms-metrics-kicker">Livrable architectural</p><h1>Rapport de migration</h1>
-        <p>Consultez le rapport consolidé et exportez-le au format PDF via la boîte de dialogue d'impression.</p></div>
+      <div><h1>Rapport de migration</h1>
+        <p>Exportez le rapport complet en choisissant « Enregistrer au format PDF » dans la boîte d'impression.</p></div>
       <div className="ms-report-actions">
         <button type="button" className="ms-report-secondary" onClick={reload} disabled={loading}>Actualiser</button>
         <button type="button" className="ms-metrics-button" onClick={() => { if (canPrint) window.print(); }} disabled={!canPrint}>Exporter en PDF</button>
