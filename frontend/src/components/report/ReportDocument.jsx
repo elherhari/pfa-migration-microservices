@@ -1,3 +1,5 @@
+import { useId, useState } from "react";
+import { ChevronDown } from "lucide-react";
 import { formatNumber as n, formatRatio as p, METRIC_LABELS, getWarnings } from "../../utils/metricsUtils";
 import { VALIDATION_STEPS } from "../../utils/decisionUtils";
 import { Table } from "../metrics/MetricsBreakdown";
@@ -14,6 +16,8 @@ export default function ReportDocument({ data }) {
   const { analysis, graph, metrics, report, generatedAt } = data;
   const { summary, decision } = report;
   const warnings = getWarnings(metrics);
+  const [detailsExpanded, setDetailsExpanded] = useState(false);
+  const detailsId = useId();
   return <section className="ms-report-document" aria-label="Rapport de migration généré">
     <div className="ms-report-cover">
       <span className="ms-report-brand">MicroShift · Rapport technique</span>
@@ -29,6 +33,24 @@ export default function ReportDocument({ data }) {
       <p>{decision.assessable ? "Une partition est disponible. La validation architecturale et métier est nécessaire avant de décider d'une extraction." : "La partition ne permet pas une évaluation exploitable. Compléter l'analyse avant de décider."}</p>
       <p>{decision.pilot ? `Candidat pilote indicatif : ${decision.pilot.clusterId} — ${decision.pilot.name}. Ce résultat est une heuristique structurelle.` : "Aucun candidat pilote n'est proposé selon la règle structurelle."}</p>
     </Section>
+    <div className="ms-report-preview-tools">
+      {(analysis.parseErrors.length > 0 || warnings.length > 0) &&
+        <div className="ms-report-notice ms-report-preview-warning">
+          {analysis.parseErrors.length > 0 && <p>Erreurs de parsing : {analysis.parseErrors.length}. L'analyse peut être incomplète.</p>}
+          {warnings.length > 0 && <p>{warnings.length} avertissement(s) à consulter dans le rapport détaillé.</p>}
+        </div>}
+      <button
+        type="button"
+        className="ms-report-secondary ms-report-preview-toggle"
+        aria-expanded={detailsExpanded}
+        aria-controls={detailsId}
+        onClick={() => setDetailsExpanded((previous) => !previous)}
+      >
+        {detailsExpanded ? "Masquer les détails du rapport" : "Consulter le rapport complet"}
+        <ChevronDown size={18} aria-hidden="true" />
+      </button>
+    </div>
+    <div id={detailsId} className="ms-report-detail" hidden={!detailsExpanded}>
     <Section title="2. Analyse statique">
       <Facts values={[["Classes Java", analysis.classCount], ["Dépendances de l'analyse", analysis.dependencyCount], ["Erreurs de parsing", analysis.parseErrors.length]]} />
       {analysis.parseErrors.length > 0 && <p className="ms-report-notice">Des erreurs de parsing sont présentes. L'analyse peut être incomplète.</p>}
@@ -83,6 +105,7 @@ export default function ReportDocument({ data }) {
       <ul>{metrics.assumptions.map((assumption, i) => <li key={i}>{assumption}</li>)}</ul>
       <p>Les dépendances, le découpage et les recommandations sont issus de l'analyse statique. La validation métier, les données, la sécurité, les performances et les tests à l'exécution restent indispensables.</p>
     </Section>
+    </div>
     <div className="ms-report-footer">MicroShift — Rapport d'aide à la décision · Analyse statique et recommandations structurelles.</div>
   </section>;
 }

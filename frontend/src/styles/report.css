@@ -38,3 +38,90 @@
   .ms-report-document .ms-report-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ms-report-document { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
+
+
+/* Aperçu compact à l'écran : le document complet reste monté. */
+@media screen {
+  .ms-report-page {
+    gap: 16px;
+  }
+
+  .ms-report-page .ms-report-document {
+    padding: clamp(16px, 3vw, 28px);
+  }
+
+  .ms-report-page .ms-report-cover {
+    padding-bottom: 14px;
+    margin-bottom: 8px;
+  }
+
+  .ms-report-page .ms-report-title {
+    font-size: clamp(1.2rem, 2.4vw, 1.65rem);
+    margin: 8px 0;
+  }
+
+  .ms-report-page .ms-report-cover p {
+    margin: 4px 0;
+  }
+
+  .ms-report-page .ms-report-section {
+    padding: 14px 0;
+  }
+
+  .ms-report-page .ms-report-facts {
+    gap: 8px;
+    margin: 10px 0;
+  }
+
+  .ms-report-page .ms-report-preview-tools {
+    display: grid;
+    gap: 10px;
+    padding-top: 14px;
+  }
+
+  .ms-report-page .ms-report-preview-warning p {
+    color: inherit;
+    margin: 0;
+  }
+
+  .ms-report-page .ms-report-preview-warning p + p {
+    margin-top: 6px;
+  }
+
+  .ms-report-page .ms-report-preview-toggle {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    text-align: left;
+    min-height: 44px;
+  }
+
+  .ms-report-page .ms-report-preview-toggle:hover {
+    background: #eff6ff;
+  }
+
+  .ms-report-page .ms-report-preview-toggle svg {
+    flex-shrink: 0;
+  }
+
+  .ms-report-page .ms-report-preview-toggle[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+  }
+
+  .ms-report-page .ms-report-detail[hidden] {
+    display: none !important;
+  }
+}
+
+/* L'impression est indépendante de l'ouverture de l'aperçu. */
+@media print {
+  .ms-report-document .ms-report-preview-tools {
+    display: none !important;
+  }
+
+  .ms-report-document .ms-report-detail[hidden] {
+    display: block !important;
+  }
+}
