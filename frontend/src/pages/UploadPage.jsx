@@ -81,6 +81,24 @@ export default function UploadPage() {
         </p>
       </section>
 
+      {hasProject &&
+        !isBusy &&
+        status !== "success" && (
+          <div className="upload-resume">
+            <span>
+              Un projet est déjà disponible.
+            </span>
+
+            <Link
+              to={buildProjectPath(projectId, "analysis")}
+              className="upload-resume-link"
+            >
+              Reprendre le projet courant
+              <ArrowRight size={17} />
+            </Link>
+          </div>
+        )}
+
       <section className="upload-main-panel">
         {status === "success" && result ? (
           <UploadSuccess
@@ -157,17 +175,11 @@ export default function UploadPage() {
 
       <section className="upload-information">
         <div className="upload-information-icon">
-          <ShieldCheck size={25} />
+          <ShieldCheck size={20} aria-hidden="true" />
         </div>
 
         <div>
-          <h3>Préparation et sécurité du projet</h3>
-
-          <p>
-            L'archive est extraite par le backend
-            Spring Boot. Les fichiers Java sont
-            identifiés avant l'analyse statique.
-          </p>
+          <h2>Préparation et sécurité du projet</h2>
 
           <p>
             Importez uniquement le code source
@@ -176,24 +188,6 @@ export default function UploadPage() {
           </p>
         </div>
       </section>
-
-      {hasProject &&
-        !isBusy &&
-        status !== "success" && (
-          <div className="upload-resume">
-            <span>
-              Un projet est déjà disponible.
-            </span>
-
-            <Link
-              to={buildProjectPath(projectId, "analysis")}
-              className="upload-resume-link"
-            >
-              Reprendre le projet courant
-              <ArrowRight size={17} />
-            </Link>
-          </div>
-        )}
     </div>
   );
 }

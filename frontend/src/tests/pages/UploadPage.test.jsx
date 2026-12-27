@@ -1265,3 +1265,28 @@ describe("UploadPage - reprise du projet courant", () => {
     expectCurrentProject(PREVIOUS_PROJECT_ID);
   });
 });
+describe("UploadPage - présentation compacte", () => {
+  it("rend le projet courant accessible avant la sélection de fichier", async () => {
+    const { user } = renderUploadPage({ previousProject: PREVIOUS_PROJECT_ID });
+    await user.tab();
+    expect(screen.getByRole("link", { name: "Reprendre le projet courant" })).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole("button", { name: "Sélectionner un fichier" })).toHaveFocus();
+  });
+
+  it("conserve la consigne de sécurité et la limite de taille", () => {
+    renderUploadPage();
+    expect(screen.getByText(/Format ZIP uniquement · Maximum 100 Mo/)).toBeVisible();
+    expect(screen.getByText(/sans mots de passe,\s*secrets ou données confidentielles/))
+      .toBeVisible();
+  });
+
+  it("conserve les consignes en cas de fichier invalide", async () => {
+    const { user } = renderUploadPage();
+    await user.upload(getInput(), createTextFile());
+    expect(screen.getByRole("alert")).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Préparation et sécurité du projet" }))
+      .toBeVisible();
+    expect(getSubmitButton()).toBeDisabled();
+  });
+});
