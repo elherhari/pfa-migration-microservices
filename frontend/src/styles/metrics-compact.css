@@ -1,0 +1,182 @@
+/* Présentation de l'évaluation uniquement. Les autres pages restent inchangées. */
+.ms-metrics-page--compact {
+  gap: 16px;
+}
+
+.ms-metrics-page--compact .ms-metrics-panel,
+.ms-metrics-page--compact .ms-metrics-score,
+.ms-metrics-page--compact .ms-metrics-criterion {
+  padding: 16px;
+}
+
+.ms-metrics-page--compact .ms-metrics-header p:last-child {
+  margin-bottom: 0;
+}
+
+.ms-metrics-page--compact .ms-metrics-overview,
+.ms-metrics-page--compact .ms-metrics-criteria {
+  gap: 12px;
+}
+
+.ms-metrics-page--compact .ms-metrics-score {
+  display: flex;
+  flex-direction: column;
+}
+
+.ms-metrics-page--compact .ms-metrics-score > strong {
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  margin: 8px 0 14px;
+}
+
+.ms-metrics-page--compact .ms-metrics-kpis {
+  margin: auto 0 0;
+  padding-top: 12px;
+  gap: 8px;
+}
+
+.ms-metrics-page--compact .ms-metrics-kpis > div {
+  flex: 1 1 72px;
+}
+
+.ms-metrics-page--compact .ms-metrics-criterion > strong {
+  margin: 6px 0 10px;
+}
+
+.ms-metrics-page--compact .ms-metrics-criterion p {
+  margin: 8px 0 0;
+  font-size: .8rem;
+}
+
+.ms-metrics-page--compact .ms-metrics-warning {
+  padding: 8px 10px;
+}
+
+.ms-metrics-page--compact th,
+.ms-metrics-page--compact td {
+  padding: 8px 10px;
+}
+
+.ms-metrics-page--compact td {
+  overflow-wrap: anywhere;
+}
+
+.ms-metrics-page--compact .ms-metrics-baseline {
+  padding-top: 4px;
+}
+
+.ms-metrics-page--compact .ms-metrics-baseline-row {
+  padding: 8px 0;
+  gap: 10px;
+}
+
+.ms-metrics-page--compact .ms-metrics-baseline p {
+  margin: 0 0 8px;
+  font-size: .8rem;
+}
+
+.ms-metrics-page--compact .ms-metrics-bridge-facts {
+  margin: 8px 0;
+  gap: 10px;
+}
+
+.ms-metrics-page--compact .ms-metrics-bridge-facts > div {
+  flex: 1 1 120px;
+}
+
+.ms-metrics-page--compact .ms-metrics-warning-list {
+  margin: 8px 0 12px;
+}
+
+.ms-metrics-page--compact .ms-metrics-warning-list li {
+  margin: 4px 0;
+}
+
+.ms-metrics-page--compact .ms-metrics-advanced {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ms-metrics-page--compact .ms-metrics-advanced > h2 {
+  margin: 3px 0;
+}
+
+.ms-metrics-page--compact .ms-metrics-disclosure {
+  border: 1px solid #dce4ef;
+  border-radius: 9px;
+  min-width: 0;
+  background: #fff;
+}
+
+.ms-metrics-page--compact .ms-metrics-disclosure-button {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  border-radius: inherit;
+  padding: 11px 14px;
+  background: transparent;
+  font: inherit;
+  color: #17263b;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ms-metrics-page--compact .ms-metrics-disclosure-button:hover {
+  background: #f2f6fc;
+}
+
+.ms-metrics-page--compact .ms-metrics-disclosure-button svg {
+  flex-shrink: 0;
+  color: #52657b;
+}
+
+.ms-metrics-page--compact .ms-metrics-disclosure-button[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.ms-metrics-page--compact .ms-metrics-disclosure-content {
+  padding: 14px;
+  min-width: 0;
+  border-top: 1px solid #dce4ef;
+}
+
+.ms-metrics-page--compact .ms-metrics-disclosure-content[hidden] {
+  display: none !important;
+}
+
+.ms-metrics-page--compact .ms-metrics-advanced .ms-metrics-disclosure-content > section {
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+}
+
+.ms-metrics-page--compact .ms-metrics-reference-detail + .ms-metrics-reference-detail {
+  border-top: 1px solid #dce4ef;
+  padding-top: 12px;
+}
+
+@media (max-width: 480px) {
+  .ms-metrics-page--compact {
+    padding: 16px 10px 28px;
+  }
+
+  .ms-metrics-page--compact .ms-metrics-panel,
+  .ms-metrics-page--compact .ms-metrics-score,
+  .ms-metrics-page--compact .ms-metrics-criterion,
+  .ms-metrics-page--compact .ms-metrics-disclosure-content {
+    padding: 12px;
+  }
+
+  .ms-metrics-page--compact .ms-metrics-bridge-facts > div {
+    flex-basis: 100%;
+  }
+
+  .ms-metrics-page--compact .ms-metrics-baseline-row {
+    grid-template-columns: minmax(0, 1fr) 60px;
+  }
+}
